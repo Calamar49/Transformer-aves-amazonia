@@ -1,0 +1,15 @@
+data/raw/
+data/processed/
+outputs/
+checkpoints/
+*.flac
+*.wav
+*.pt
+*.pth
+*.ckpt
+__pycache__/
+.ipynb_checkpoints/
+.venv/
+wandb/
+runs/
+.DS_Store

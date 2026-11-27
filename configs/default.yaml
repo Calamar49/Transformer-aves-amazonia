@@ -1,0 +1,50 @@
+# Parámetros únicos del pipeline. Todo script debe leer de aquí (y guardar una copia junto a sus resultados).
+seed: 42
+
+data:
+  raw_dir: data/raw
+  audio_dir: data/raw/soundscape_data
+  annotations: data/raw/annotations.csv
+  species_csv: data/raw/species.csv
+  window_s: 5.0
+  hop_eval_s: 5.0          # validación y prueba sin solape
+  hop_train_s: 2.5         # entrenamiento puede solapar
+  sample_rate: 16000       # el extractor de AST espera 16 kHz
+  min_overlap_s: 1.0       # etiqueta positiva si solapa >= min(min_overlap_s, 0.5 * duración de la caja)
+  unknown_code: "????"
+  max_box_s: 60.0          # cajas más largas: ver decisión en DECISIONS.md
+
+species_selection:
+  min_calls: 100
+  min_sites: 4
+
+splits:                     # completar con la partición elegida en el sprint 1 (outputs/eda/split_proposals.csv)
+  train_sites: []
+  val_sites: []
+  test_sites: []
+
+model:
+  ast_checkpoint: MIT/ast-finetuned-audioset-10-10-0.4593
+  feature_extractor:
+    num_mel_bins: 128
+    max_length: 1024
+    normalize: audioset     # probar también estadísticas propias del dataset
+  cnn_alternativo:           # E4: arquitectura alternativa (no Transformer)
+    arquitectura: efficientnet_b0
+    pesos: IMAGENET1K_V1    # torchvision, preentrenado en ImageNet
+    entrada: log_mel_3canales   # se duplica el canal del espectrograma a 3 para reusar los pesos tal cual
+
+train:
+  batch_size: 16
+  epochs: 15
+  lr_backbone: 2.0e-5
+  lr_head: 1.0e-3
+  weight_decay: 0.01
+  mixed_precision: true
+  early_stopping_metric: val_cmap
+  early_stopping_patience: 3
+  specaugment: {time_mask: 60, freq_mask: 24}
+
+eval:
+  metrics: [cmap, auroc_macro, f1_macro, top1]
+  seeds: [42, 43, 44]

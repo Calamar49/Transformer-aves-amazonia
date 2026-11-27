@@ -1,0 +1,20 @@
+# Dependencias mínimas. Sin versiones fijadas a propósito: tras la primera corrida buena
+# ejecuta `pip freeze > requirements.lock.txt` y súbelo (reproducibilidad).
+torch
+torchaudio
+transformers
+accelerate
+numpy
+pandas
+pyarrow
+scikit-learn
+scipy
+soundfile
+librosa
+pyyaml
+tqdm
+matplotlib
+tensorboard
+gradio
+# opcional (E2b, LoRA)
+peft
