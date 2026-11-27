@@ -13,8 +13,20 @@ Medido el 27/11/2026 en la máquina de desarrollo del equipo:
 
 Con 6 GB de VRAM, AST (86.6 M parámetros) debería entrenar con lotes de 16 y precisión mixta sin problema para E0 y E1; para E2 (fine-tuning completo) medir el pico real de VRAM apenas se corra, y si no alcanza, pasar a Colab/Kaggle o reducir el lote (ver riesgo en `PLAN.md`).
 
+Entorno final verificado: `torch` 2.11.0+cu128, `transformers` 5.24.1, `torch.cuda.is_available()` = True, GPU detectada correctamente (NVIDIA GeForce RTX 4050 Laptop GPU).
+
+## Sprint 1 — EDA (paso 1.2)
+
+Ejecutado `scripts/download_data.py --annotations-only` y `scripts/analyze_annotations.py --propose-splits` el 27/11/2026. Las cifras coinciden exactamente con `docs/DATASET.md`: 16,482 filas totales, 14,798 identificadas, 1,684 sin identificar, 21 grabaciones, 7 sitios, 132 especies, 36 con ≥100 llamados, 29 seleccionadas (≥100 llamados y ≥4 sitios).
+
+Cajas largas (>60 s): 299 cajas, 56,610 s en total. Como cota superior sin descontar solapes entre especies, eso equivale al 74.9% de las 21 horas de audio; el porcentaje real de segundos únicos cubiertos es menor porque varias especies cantan a la vez, pero sigue siendo una fracción grande. Decisión pendiente de confirmar con el equipo (ver pregunta en la conversación): etiquetar como positivas todas las ventanas que solapan estas cajas (opción b de `PLAN.md`), en vez de descartarlas o enmascararlas, porque son rachas reales de cantos fusionados (pausas < 5 s), no una sola nota sostenida.
+
+## Sprint 1 — Selección de especies y partición (paso 1.3)
+
+29 especies seleccionadas. Partición por sitio elegida: entrenamiento = S01+S04+S05+S10 (5,819 llamados, 57.1%), validación = S02 (1,681 llamados, 16.5%), prueba = S06+S08 (2,686 llamados, 26.4%). De las 29 especies, 26 tienen llamados en las tres particiones; 3 (Dusky-throated Antshrike, Gray-fronted Dove, Rufous-fronted Antthrush) no tienen llamados en el sitio de validación con ninguna partición candidata probada (límite real del dataset con solo 7 sitios), aunque sí en entrenamiento y en prueba. Detalle completo en `DECISIONS.md` (2026-11-27).
+
 ## Pendiente
 
-- EDA (paso 1.2): pendiente de ejecutar `scripts/download_data.py` y `scripts/analyze_annotations.py --propose-splits`.
-- Selección de especies y partición (paso 1.3): pendiente.
-- Ventanas y espectrogramas (pasos 1.4 y 1.5): pendiente.
+- Confirmar con el equipo la decisión sobre cajas largas (opción b vs. a).
+- Ventanas y etiquetas (paso 1.4): pendiente, requiere el audio completo (`soundscape_data.zip`, 2.4 GB), todavía no descargado.
+- Espectrogramas y dataset (paso 1.5): pendiente.

@@ -18,10 +18,10 @@ species_selection:
   min_calls: 100
   min_sites: 4
 
-splits:                     # completar con la partición elegida en el sprint 1 (outputs/eda/split_proposals.csv)
-  train_sites: []
-  val_sites: []
-  test_sites: []
+splits:                     # elegida en el sprint 1 (outputs/eda/split_proposals.csv, ver DECISIONS.md)
+  train_sites: [S01, S04, S05, S10]
+  val_sites: [S02]
+  test_sites: [S06, S08]
 
 model:
   ast_checkpoint: MIT/ast-finetuned-audioset-10-10-0.4593

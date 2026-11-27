@@ -16,6 +16,14 @@ Registro de decisiones del proyecto: qué se decidió, por qué, qué alternativ
 **Alternativas consideradas:** PANNs CNN14 (preentrenado en AudioSet, no en ImageNet) sería metodológicamente más limpio (mismo dominio de preentrenamiento), pero requiere un paquete externo (`panns-inference`) fuera de Hugging Face, más riesgo de tiempo en 3.5 semanas. Se deja como posible trabajo futuro o extra si sobra tiempo en el Sprint 2.
 **Quién:** definido con el usuario en sesión de planificación.
 
+## 2026-11-27: Partición por sitio elegida
+
+**Qué:** train = S01+S04+S05+S10, validación = S02, prueba = S06+S08. Fijado en `configs/default.yaml` y `outputs/eda/splits.json`.
+**Por qué:** de las particiones candidatas en `outputs/eda/split_proposals.csv` (generadas con `scripts/analyze_annotations.py --propose-splits`), es la que más especies cubre en las tres particiones (26 de 29) y da una proporción razonable (57.1% / 16.5% / 26.4%).
+**Limitación aceptada:** 3 de las 29 especies seleccionadas (`dutant2` Dusky-throated Antshrike, `grfdov1` Gray-fronted Dove, `rufant3` Rufous-fronted Antthrush) no tienen llamados en el sitio de validación con esta partición, aunque sí en entrenamiento y en prueba. Con solo 7 sitios disponibles, ninguna partición candidata logra cubrir las 29 especies en las tres particiones a la vez (es un límite real del dataset, no un error del script: se verificó explícitamente probando el umbral más laxo posible, 1 solo llamado por partición). Estas 3 especies solo se podrán evaluar en el conjunto de prueba, no en validación; se declara como limitación en el informe (ya anticipado en `docs/DATASET.md`, punto 6).
+**Alternativas consideradas:** particiones con más sitios en test para mejorar su cobertura, a costa de menos sitios en entrenamiento; se descartaron porque el entrenamiento ya es el conjunto más pequeño en número de sitios (7 en total) y reducirlo más arriesga el aprendizaje de las especies menos frecuentes.
+**Quién:** decisión técnica tomada en la ejecución del Sprint 1 (paso 1.3), documentada para que el equipo la revise.
+
 ## 2026-11-27: Entorno de cómputo
 
 **Qué:** entorno virtual local (`.venv`) con PyTorch + CUDA (cu128), igual que el proyecto anterior del equipo.
