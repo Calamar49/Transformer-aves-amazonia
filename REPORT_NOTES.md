@@ -25,8 +25,15 @@ Cajas largas (>60 s): 299 cajas, 56,610 s en total. Como cota superior sin desco
 
 29 especies seleccionadas. Partición por sitio elegida: entrenamiento = S01+S04+S05+S10 (5,819 llamados, 57.1%), validación = S02 (1,681 llamados, 16.5%), prueba = S06+S08 (2,686 llamados, 26.4%). De las 29 especies, 26 tienen llamados en las tres particiones; 3 (Dusky-throated Antshrike, Gray-fronted Dove, Rufous-fronted Antthrush) no tienen llamados en el sitio de validación con ninguna partición candidata probada (límite real del dataset con solo 7 sitios), aunque sí en entrenamiento y en prueba. Detalle completo en `DECISIONS.md` (2026-11-27).
 
+## Sprint 1 — Ventanas y etiquetas (paso 1.4)
+
+Ejecutado `scripts/make_windows.py` el 27/11/2026 (decisión de cajas largas = opción b, confirmada con el usuario). Resultado: **23,748 ventanas** en total (train 17,268 con solape de 2.5 s, validación 2,160, prueba 4,320, sin solape). Las 3 especies sin llamados en validación (`dutant2`, `grfdov1`, `rufant3`) coinciden exactamente con lo anticipado en la decisión de partición (ver `DECISIONS.md`).
+
+Nota: la duración de cada grabación se asumió en 3,600.0 s (documentado en `docs/DATASET.md`, "21 grabaciones FLAC de 1 hora") porque el audio completo todavía se estaba descargando; falta revalidar con la duración real de cada FLAC una vez descargado (puede haber pequeñas variaciones).
+
+**Verificación de calidad:** se comparó el resultado contra una implementación de referencia (bucle explícito, no vectorizado) sobre un archivo completo: 1,439 ventanas × 29 especies = 41,731 combinaciones, **0 diferencias**. Pendiente todavía la revisión auditiva/visual de 10 ventanas con el audio real (parte del "terminado cuando" de este paso), una vez termine la descarga del audio completo.
+
 ## Pendiente
 
-- Confirmar con el equipo la decisión sobre cajas largas (opción b vs. a).
-- Ventanas y etiquetas (paso 1.4): pendiente, requiere el audio completo (`soundscape_data.zip`, 2.4 GB), todavía no descargado.
-- Espectrogramas y dataset (paso 1.5): pendiente.
+- Verificación auditiva/visual de 10 ventanas con el audio real (falta que termine la descarga).
+- Espectrogramas y dataset (paso 1.5): pendiente, requiere el audio completo (`soundscape_data.zip`, 2.4 GB), en descarga.

@@ -16,6 +16,12 @@ Registro de decisiones del proyecto: qué se decidió, por qué, qué alternativ
 **Alternativas consideradas:** PANNs CNN14 (preentrenado en AudioSet, no en ImageNet) sería metodológicamente más limpio (mismo dominio de preentrenamiento), pero requiere un paquete externo (`panns-inference`) fuera de Hugging Face, más riesgo de tiempo en 3.5 semanas. Se deja como posible trabajo futuro o extra si sobra tiempo en el Sprint 2.
 **Quién:** definido con el usuario en sesión de planificación.
 
+## 2026-11-27: Manejo de cajas largas (>60 s)
+
+**Qué:** opción (b) de `PLAN.md`: las ventanas que solapan una caja larga (>60 s) se etiquetan como positivas igual que con cualquier otra caja, con la misma regla de solape (>= min(1.0 s, 0.5 × duración de la caja)). No se enmascaran ni se descartan.
+**Por qué:** las 299 cajas largas suman 56,610 s, hasta 74.9% de las 21 horas de audio como cota superior sin descontar solapes entre especies (real medible menor, por el canto simultáneo de varias especies). Descartar esas ventanas (opción c) habría eliminado una fracción enorme del dataset. Enmascararlas (opción a) habría reducido mucho la señal de entrenamiento justo para las especies con rachas de canto largas. Según `docs/DATASET.md`, estas cajas son llamados consecutivos de la misma especie fusionados cuando las pausas eran < 5 s, es decir, rachas reales de canto, no una sola nota sostenida con silencio alrededor: el ruido de etiqueta que introduce la opción (b) es leve.
+**Quién:** confirmado con el usuario el 27/11/2026.
+
 ## 2026-11-27: Partición por sitio elegida
 
 **Qué:** train = S01+S04+S05+S10, validación = S02, prueba = S06+S08. Fijado en `configs/default.yaml` y `outputs/eda/splits.json`.
