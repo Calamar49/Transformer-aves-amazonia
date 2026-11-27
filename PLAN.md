@@ -90,7 +90,7 @@ Congelar resultados, regenerar tablas y figuras, completar el informe final con 
 | Diseño experimental, baseline, comparación E0/E2/E4 | AG-C101 experimentos |
 | Interpretación de métricas, errores, conclusiones, ODS | AG-C102 análisis y conclusiones |
 
-Hipótesis sugerida para el informe (a confirmar con el equipo): el fine-tuning de un AST preentrenado supera al baseline con backbone congelado y a una CNN, medido por cmAP en sitios de prueba no vistos, a costa de mayor VRAM y tiempo de entrenamiento.
+Hipótesis (confirmada el 27/11/2026, ver `REPORT_NOTES.md`): el fine-tuning de un AST preentrenado supera al baseline con backbone congelado y a una CNN, medido por cmAP en sitios de prueba no vistos, a costa de mayor VRAM y tiempo de entrenamiento.
 
 ## Riesgos y respuestas
 

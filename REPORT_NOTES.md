@@ -2,6 +2,25 @@
 
 Notas con cifras reales para redactar el informe final. Cada párrafo cita de dónde sale el número (script, archivo en `outputs/`, commit). No se escribe ningún número que no esté medido.
 
+## Sprint 1 — Comprensión del negocio
+
+**Problema:** identificar especies de aves de la Amazonía peruana (reserva Inkaterra Amazónica, Madre de Dios) a partir de grabaciones de audio de selva, para apoyar el monitoreo de biodiversidad sin depender de observación humana en campo.
+
+**Objetivo general:** construir un prototipo de sistema inteligente que clasifique ventanas de audio de 5 s en las especies de aves presentes (problema multietiqueta, varias especies pueden cantar a la vez), ajustando por transfer learning un Audio Spectrogram Transformer (AST) preentrenado en AudioSet.
+
+**Objetivos específicos:**
+1. Preparar un dataset curado (≥1,000 muestras, partición por sitio) a partir de grabaciones públicas ya anotadas.
+2. Comparar cuantitativamente el AST ajustado (fine-tuning parcial y completo) contra el mismo AST sin ajustar (linear probing, backbone congelado) y contra una arquitectura alternativa (EfficientNet-B0, una CNN).
+3. Entregar una demo funcional (Gradio) y un análisis honesto de limitaciones (sesgos, privacidad, costo computacional).
+
+**Hipótesis (confirmada con el equipo el 27/11/2026, antes "a confirmar" en `PLAN.md`):** el fine-tuning de un AST preentrenado en AudioSet supera al baseline con backbone congelado (E0) y a una CNN alternativa (E4), medido por cmAP en sitios de prueba no vistos, a costa de mayor VRAM y tiempo de entrenamiento.
+
+**Partes interesadas:** en este contexto académico, el curso (docente, rúbrica EPIS-SIS070) y el equipo; en un escenario real, investigadores de biodiversidad y reservas naturales de Madre de Dios (vínculo con ODS 15, vida de ecosistemas terrestres).
+
+**Restricciones del negocio:** dataset público ya fijo (no se puede pedir más datos ni otras especies), 3.5 semanas de plazo (27/11 al 21/12/2026), GPU de 6 GB VRAM, datos de un solo anotador y un solo sitio/época del año (ver limitaciones en `docs/DATASET.md`).
+
+**Criterio de éxito:** las 3 metas de la rúbrica (accuracy/cmAP, recall por clase, IoU no aplica aquí porque no hay segmentación; en este proyecto se reemplaza por cmAP, AUROC y F1 macro, ver `PLAN.md`) y que E2 (fine-tuning completo) supere claramente a E0 y E4 en la partición de prueba.
+
 ## Sprint 1 — Entorno y cómputo (paso 1.1)
 
 Medido el 27/11/2026 en la máquina de desarrollo del equipo:
