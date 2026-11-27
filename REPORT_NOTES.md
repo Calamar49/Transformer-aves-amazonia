@@ -33,7 +33,18 @@ Nota: la duración de cada grabación se asumió en 3,600.0 s (documentado en `d
 
 **Verificación de calidad:** se comparó el resultado contra una implementación de referencia (bucle explícito, no vectorizado) sobre un archivo completo: 1,439 ventanas × 29 especies = 41,731 combinaciones, **0 diferencias**. Pendiente todavía la revisión auditiva/visual de 10 ventanas con el audio real (parte del "terminado cuando" de este paso), una vez termine la descarga del audio completo.
 
-## Pendiente
+**Verificación con audio real (una vez terminada la descarga):** las 21 grabaciones miden exactamente 3,600.0 s a 32,000 Hz (coincide con el supuesto usado en `make_windows.py`, no hizo falta regenerar las ventanas). Se revisaron visualmente 10 ventanas de muestra (espectrogramas en `outputs/windows/verificacion_manual/`): una positiva simple muestra bandas tonales claras y repetidas (llamado de `hauthr1`), una positiva con 4 especies muestra varias bandas simultáneas superpuestas (coro del amanecer), y las negativas muestran solo ruido de fondo sin estructura tonal clara (consistente con la limitación ya documentada de llamados débiles sin etiquetar). Validación cruzada adicional: 0 diferencias en 41,731 combinaciones ventana×especie contra una implementación de referencia.
 
-- Verificación auditiva/visual de 10 ventanas con el audio real (falta que termine la descarga).
-- Espectrogramas y dataset (paso 1.5): pendiente, requiere el audio completo (`soundscape_data.zip`, 2.4 GB), en descarga.
+## Sprint 1 — Espectrogramas y dataset (paso 1.5)
+
+`src/data.py`: `VentanasAudioDataset` + `build_dataloader`, usando `ASTFeatureExtractor` de `MIT/ast-finetuned-audioset-10-10-0.4593` (128 bins mel, `max_length` 1024, normalización con media -4.2677393 y desviación 4.5689974 de AudioSet, confirmado contra la configuración real descargada del checkpoint). Prueba con un lote de validación: `input_values` (16, 1024, 128), `labels`/`mask` (16, 29). El espectrograma de ejemplo confirma visualmente que una ventana de 5 s ocupa solo los primeros ~500 fotogramas de los 1024 disponibles; el resto es relleno constante, como anticipaba `PLAN.md`.
+
+## Sprint 1: cerrado (27/11/2026)
+
+Los 5 pasos (1.1 a 1.5) están terminados según los criterios de `PLAN.md`. Ningún modelo se entrenó en este sprint (decisión tomada el 27/11, ver `DECISIONS.md`); el modelado arranca en el Sprint 2 con E0.
+
+## Pendiente (Sprint 2)
+
+- E0 (baseline, backbone congelado) como primer paso.
+- Verificar el multietiqueta en AST con una prueba pequeña antes de entrenar (riesgo ya anotado en `PLAN.md`).
+- Probar `pos_weight` o muestreo balanceado por el desbalance de clases.
