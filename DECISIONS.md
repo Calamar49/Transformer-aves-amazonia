@@ -32,7 +32,8 @@ Registro de decisiones del proyecto: qué se decidió, por qué, qué alternativ
 
 ## 2026-11-27: Entorno de cómputo
 
-**Qué:** entorno virtual local (`.venv`) con PyTorch + CUDA (cu128), igual que el proyecto anterior del equipo.
-**Por qué:** hay GPU disponible (NVIDIA RTX 4050 Laptop, 6 GB VRAM), ver `REPORT_NOTES.md` para el detalle de hardware medido.
+**Qué:** instalación directa en el Python global del equipo (sin entorno virtual), con PyTorch + CUDA (cu128).
+**Por qué:** hay GPU disponible (NVIDIA RTX 4050 Laptop, 6 GB VRAM), ver `REPORT_NOTES.md` para el detalle de hardware medido. Se probó primero con un `.venv` local, pero el usuario pidió explícitamente eliminarlo y trabajar con el Python global, igual que en el proyecto anterior del equipo, para que todo el avance sea visible directamente sin necesitar activar un entorno.
+**Problema encontrado y resuelto:** instalar el resto de `requirements.txt` (transformers, accelerate, etc.) después de torch hizo que pip reinstalara una versión CPU-only de PyTorch, sobrescribiendo la de CUDA. Se resolvió reinstalando torch/torchaudio con `--index-url .../cu128` al final (ver nota en `CLAUDE.md`, regla 7).
 **Alternativas consideradas:** Colab/Kaggle si la VRAM de 6 GB no alcanza para AST con lotes de 16-32 y precisión mixta; se decidirá al medir el pico real de VRAM en el Sprint 2 (E0).
 **Quién:** definido con el usuario en sesión de planificación.
