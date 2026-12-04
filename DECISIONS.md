@@ -2,6 +2,15 @@
 
 Registro de decisiones del proyecto: qué se decidió, por qué, qué alternativas se consideraron y cuándo. Una entrada nueva por decisión, no se borran las anteriores.
 
+## 2026-12-03: Entrenamiento local de E2 descartado por costo computacional, se mueve a Colab
+
+**Qué:** se lanzó `python -m src.train --experimento e2 --usuario cuchuyrrumi` en la máquina de desarrollo del equipo (GPU RTX 4050 Laptop, 6 GB VRAM), con la configuración fija de `configs/default.yaml` (lote 16, AdamW, precisión mixta, SpecAugment). Se midió el tiempo real de los primeros lotes: lote 1 a los 2 s, lote 20 a los 295 s (19 lotes en 293 s, **15.4 s por lote** en promedio). Memoria usada: 5,639 MiB de los 6,141 MiB disponibles (92%).
+**Cálculo:** 1,079 lotes de entrenamiento por época × 15.4 s ≈ **4.6 horas solo para la fase de entrenamiento de UNA época** (sin contar validación). Con hasta 15 épocas posibles (parada temprana con paciencia 3), el entrenamiento completo habría tardado entre 1 y 3 días en esta GPU. Se detuvo el entrenamiento antes de la época 1 para no desperdiciar más tiempo.
+**Por qué pasa esto:** a diferencia de E0 (solo entrena la cabeza, pocos parámetros) y E4 (EfficientNet-B0 es mucho más chico, ~4M parámetros), E2 hace retropropagación completa por los 86.2M parámetros del AST (12 bloques de atención), con una GPU de laptop de 6 GB que ya usa el 92% de su VRAM disponible en ese proceso.
+**Decisión:** mover el entrenamiento de E2 a Google Colab (GPU T4 o mejor, gratuita), tal como ya preveía el riesgo "Sin GPU suficiente" de `PLAN.md`. El mismo `src/train.py` se usa sin cambios, solo corre en otra máquina.
+**Nota para el informe:** esta medición en sí misma es evidencia real y aprovechable para el criterio AG-C083 (requerimientos computacionales): demuestra concretamente por qué el fine-tuning completo de un Transformer de 86M de parámetros excede lo que permite una GPU de laptop de 6 GB, justificando el uso de Colab/Kaggle para este experimento específico.
+**Quién:** Cuchuyrrumi, 03/12/2026.
+
 ## 2026-12-03: Multietiqueta en AST confirmado, no hace falta pérdida propia
 
 **Qué:** se verificó que `ASTForAudioClassification` con `config.problem_type = "multi_label_classification"` calcula la pérdida como `BCEWithLogitsLoss()(logits, labels)` (confirmado leyendo el código fuente de `ForSequenceClassificationLoss` en la librería `transformers`, y con una prueba sintética: logits (4, 29), loss = 0.7142, no es NaN, coincide exactamente con `BCEWithLogitsLoss` calculado a mano por fuera).
