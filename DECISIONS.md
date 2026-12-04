@@ -2,6 +2,35 @@
 
 Registro de decisiones del proyecto: qué se decidió, por qué, qué alternativas se consideraron y cuándo. Una entrada nueva por decisión, no se borran las anteriores.
 
+## 2026-12-04: E2 (fine-tuning completo) entrenado en Kaggle, resultados y pérdida parcial de datos por reinicio de sesión
+
+**Qué:** `python -m src.train --experimento e2 --usuario cuchuyrrumi` en Kaggle (GPU Tesla T4), `configs/default.yaml` sin cambios (semilla 42, lote 16, precisión mixta). Entrenó las 6 épocas antes de la parada temprana (paciencia 3 sobre `val_cmap`).
+**Resultados medidos (una sola semilla), reconstruidos desde el registro completo impreso en consola:**
+
+| Época | train_loss | val_loss | train_cmap | val_cmap | tiempo |
+|---|---|---|---|---|---|
+| 1 | 0.0928 | 0.2775 | 0.5572 | 0.4012 | 1752.2 s |
+| 2 | 0.0590 | 0.2728 | 0.7564 | 0.4226 | 1742.3 s |
+| **3 (mejor, checkpoint guardado)** | 0.0467 | 0.2306 | 0.8286 | **0.4402** | 1746.6 s |
+| 4 | 0.0377 | 0.2875 | 0.8792 | 0.4279 | 1748.7 s |
+| 5 | 0.0307 | 0.2600 | 0.9109 | 0.4139 | 1749.3 s |
+| 6 | 0.0253 | 0.3507 | 0.9446 | 0.4177 | 1742.9 s |
+
+Umbral elegido en validación (época 3): 0.15. Parámetros entrenables: 86,211,101 (el modelo completo).
+
+**Resultado en prueba (impreso en consola antes del reinicio, estos sí son el dato original, no reconstruido):**
+cmAP 0.3469, AUROC macro 0.8076, F1 macro 0.3001, top-1 0.7406.
+
+**Curva de aprendizaje:** sobreajuste claro a partir de la época 4: la pérdida de entrenamiento baja sin parar (0.093→0.025) mientras la de validación toca su mínimo en la época 3 (0.231) y luego sube hasta 0.351 en la época 6; el `cmAP` de validación sigue el mismo patrón (máximo 0.440 en la época 3, baja después). La parada temprana funcionó como se esperaba: el checkpoint guardado es el de la época 3, antes de que empezara a sobreajustar.
+
+**Comparación con los demás (misma partición, una semilla cada uno):** E2 (cmAP prueba 0.347) supera a E1 (0.294), E4 (0.244) y E0 (0.199) — es el mejor de los 4, tal como predecía la hipótesis del proyecto (el fine-tuning completo supera al parcial, al congelado y a la CNN alternativa).
+
+**Incidente: pérdida parcial de datos por reinicio de la sesión de Kaggle.** Después de que el entrenamiento terminara y guardara `outputs/results/e2_cuchuyrrumi.csv`, la sesión interactiva del notebook se reinició sola (quedó "Draft Session off"), y el contenedor nuevo no conservó ningún archivo (ni el repositorio clonado, ni los datos descargados, ni el CSV de resultado); el panel de "Output" de Kaggle solo retuvo el archivo fuente del notebook (72 KiB en total). La salida ya impresa en pantalla, sin embargo, seguía visible en el navegador (no depende del contenedor), así que se pudo recuperar desplazándose hacia arriba en el notebook y copiando el registro completo.
+**Qué se reconstruyó desde ese registro (confiable, son los mismos números que calculó el script, solo que los escribe un humano en vez del CSV):** las 6 filas de la curva de aprendizaje completas, el umbral elegido (0.15), el `val_cmap` de la mejor época (0.4402), y los 4 resultados de prueba (impresos tal cual, sin reconstrucción).
+**Qué NO se pudo recuperar (genuinamente desconocido, no se inventa):** `val_auroc_macro`, `val_f1_macro` y `val_top1` de la mejor época (el script los calcula pero no los imprime en consola, solo quedaban en el CSV perdido); el VRAM pico exacto (se aproxima a ~9.2 GiB con base en una captura del panel de la sesión de Kaggle tomada durante el entrenamiento, no es la medición exacta del script); la latencia de inferencia por ventana; y el hash de commit exacto en el momento de la corrida (se aproxima al commit `08299a4`, el último que se había hecho antes de lanzar el entrenamiento).
+**Lección para el equipo:** cuando se usa Kaggle en modo interactivo, subir el resultado a GitHub **inmediatamente** al terminar, sin dejar la sesión inactiva ni un minuto; la próxima corrida larga debería usar "Save & Run All" en vez de modo interactivo, que es más resistente a este tipo de reinicio.
+**Quién:** Cuchuyrrumi, 04/12/2026.
+
 ## 2026-12-04: Búsqueda de learning rate para E4 (corridas cortas de 3 épocas), el lr de AST es demasiado bajo para EfficientNet-B0
 
 **Qué:** el `lr_backbone` de `configs/default.yaml` (2e-5) está pensado para fine-tuning del AST. Se probaron dos valores mayores con `python scripts/e4_barrido_lr.py --lrs 3e-4 1e-3 --epocas 3`. Cada corrida usa una copia de la configuración que solo cambia `train.lr_backbone` (misma semilla 42, mismos datos y partición). Los resultados están en `outputs/results/hparam_e4/` (subcarpeta, para que `scripts/merge_results.py` no los mezcle con la tabla principal): `resumen.csv`, un CSV de resultados y uno de curva por learning rate. Documentación del script en `docs/E4_barrido_lr.md`.
