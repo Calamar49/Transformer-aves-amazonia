@@ -48,3 +48,7 @@ train:
 eval:
   metrics: [cmap, auroc_macro, f1_macro, top1]
   seeds: [42, 43, 44]
+
+experimentos:
+  e1:
+    n_bloques_descongelados: 4   # variante principal a reportar (N=2 como ablacion opcional con --n-bloques)

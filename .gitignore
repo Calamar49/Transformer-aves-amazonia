@@ -1,6 +1,10 @@
 data/raw/
 data/processed/
-outputs/
+outputs/*
+!outputs/results/
+!outputs/figures/
+outputs/figures/*
+!outputs/figures/*_curva.csv
 checkpoints/
 *.flac
 *.wav

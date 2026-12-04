@@ -2,6 +2,7 @@
 # ejecuta `pip freeze > requirements.lock.txt` y súbelo (reproducibilidad).
 torch
 torchaudio
+torchvision   # E4: EfficientNet-B0 preentrenado en ImageNet
 transformers
 accelerate
 numpy
