@@ -2,6 +2,29 @@
 
 Registro de decisiones del proyecto: qué se decidió, por qué, qué alternativas se consideraron y cuándo. Una entrada nueva por decisión, no se borran las anteriores.
 
+## 2026-12-04: E0 (baseline, backbone congelado) entrenado localmente por Joseph, resultados y condiciones de la corrida
+
+**Qué:** `python -m src.train --experimento e0 --usuario joseph` con `configs/default.yaml` sin cambios (semilla 42, lote 16, precisión mixta). Parada temprana en la época 7: la mejor `val_cmap` fue la de la época 4 y las épocas 5, 6 y 7 no la superaron. Resultados en `outputs/results/e0_joseph.csv`, curva en `outputs/figures/e0_joseph_curva.csv` y gráfico en `outputs/figures/e0_joseph_curvas.png`.
+**Resultados medidos (una sola semilla):**
+
+| | cmAP | AUROC macro | F1 macro | Top-1 |
+|---|---|---|---|---|
+| Validación | 0.245 | 0.751 | 0.159 | 0.582 |
+| Prueba | 0.199 | 0.739 | 0.189 | 0.555 |
+
+Umbral elegido en validación: 0.10. Parámetros entrenables: 23,837 de 86,211,101 (solo la cabeza).
+**Curva de aprendizaje:** el cmAP de entrenamiento sube de 0.306 a 0.547 en 7 épocas, mientras el de validación se estanca alrededor de 0.24 desde la época 2 y la pérdida de validación no baja (0.299 a 0.311). Es la señal de sobreajuste de la cabeza a los sitios de entrenamiento, o de diferencia entre sitios; esta corrida sola no permite separar las dos causas.
+**Costo computacional medido (GPU local, RTX 5060 Laptop, 8 GB):** VRAM pico 1,090 MB, 539 s por época en promedio, 3,774 s en total (unos 63 min), latencia de inferencia 43.2 ms por ventana de 5 s.
+**Verificación de datos:** el hash SHA-256 de `outputs/windows/windows.parquet` local es `bf9636415adedd5188f46c1bed126632d786f37b3bb2e8f226b89959e0591e21`, generado con pandas 3.1.2 y pyarrow 26.0.1 (ver `requirements.lock.txt`). Según el aviso de la entrada anterior, el hash puede variar entre versiones de esas librerías aunque los datos sean iguales; no se ha comparado todavía contra el de los demás integrantes.
+**Limitaciones conocidas de esta corrida:**
+- Una sola semilla. La configuración prevé tres (42, 43, 44) y no se corrieron.
+- En validación, tres especies (`grfdov1`, `rufant3`, `dutant2`) no tienen ninguna ventana positiva por la partición por sitio, lo que afecta el cmAP de validación.
+- Los cmAP de validación y de prueba (0.245 y 0.199) se calculan sobre sitios distintos, así que su diferencia no es por sí sola una medida de sobreajuste.
+
+**Incidente de hardware durante la corrida (causa no confirmada):** los dos primeros intentos de entrenar se interrumpieron por reinicios bruscos de la laptop (Windows registró Kernel-Power evento 41 a las 00:33 y 00:43 del 04/12/2026, sin pantallazo azul, sin errores WHEA y sin fallos del driver de NVIDIA). El tercer intento, con el plan de energía de Windows en "Equilibrado" en lugar de "Turbo", terminó sin cortes. La GPU llegó a unos 90 °C al 100% de uso (muestreada cada 2 minutos con `nvidia-smi`). La causa de los reinicios no se identificó; cambiar el plan de energía fue lo único que se modificó entre el fallo y el éxito, pero no se probó que sea la causa. `src/train.py` no reanuda: un corte obliga a empezar de cero.
+**Reproducibilidad:** se agrega `requirements.lock.txt` (`pip freeze` del entorno usado, Python 3.12, torch 2.11.0+cu128, transformers 5.26.0), como pedía `CLAUDE.md` tras la primera corrida buena. Nota: el entorno se creó instalando `requirements.txt` y reinstalando después torch, torchaudio y torchvision con el índice cu128, porque si no pip deja la versión CPU.
+**Quién:** Joseph, 04/12/2026.
+
 ## 2026-12-03: E2 entrenado en Kaggle (GPU Tesla T4), velocidad y VRAM medidas
 
 **Qué:** se lanzó el mismo `src/train.py --experimento e2 --usuario cuchuyrrumi` en un notebook de Kaggle (GPU Tesla T4, cuenta verificada con teléfono para habilitar el acelerador). El dataset y `windows.parquet` se regeneraron en Kaggle y se verificaron idénticos a los locales comparando el contenido (suma de cada columna `label_*`/`mask_*` y la primera fila; el hash del archivo difería solo por la versión de pandas/pyarrow, no por los datos).
