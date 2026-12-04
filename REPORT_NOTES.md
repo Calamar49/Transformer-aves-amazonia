@@ -62,6 +62,17 @@ Nota: la duración de cada grabación se asumió en 3,600.0 s (documentado en `d
 
 Los 5 pasos (1.1 a 1.5) están terminados según los criterios de `PLAN.md`. Ningún modelo se entrenó en este sprint (decisión tomada el 27/11, ver `DECISIONS.md`); el modelado arranca en el Sprint 2 con E0.
 
+## Sprint 2 — E2 (fine-tuning completo), progreso parcial del entrenamiento en Kaggle (GPU T4)
+
+Entrenamiento lanzado el 03/12/2026 (`src/train.py --experimento e2 --usuario cuchuyrrumi`). Velocidad real medida: ~1.3-1.4 s/lote (frente a 15.4 s/lote en la GPU local), ~29 minutos por época. Registro de las primeras épocas (actualizar al terminar):
+
+| Época | train_loss | val_loss | train_cmap | val_cmap | tiempo |
+|---|---|---|---|---|---|
+| 1 | 0.0928 | 0.2775 | 0.5572 | 0.4012 | 1752.2 s |
+| 2 | 0.0590 | 0.2728 | 0.7564 | 0.4226 | 1742.3 s |
+
+`val_cmap` mejora época a época hasta ahora (sin activarse la parada temprana todavía). Pendiente: completar el entrenamiento, correr `scripts/plot_curves.py`, y subir `outputs/results/e2_cuchuyrrumi.csv` + la figura de la curva.
+
 ## Pendiente (Sprint 2)
 
 - E0 (baseline, backbone congelado) como primer paso.
