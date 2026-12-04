@@ -2,13 +2,21 @@
 
 Registro de decisiones del proyecto: qué se decidió, por qué, qué alternativas se consideraron y cuándo. Una entrada nueva por decisión, no se borran las anteriores.
 
-## 2026-12-03: Entrenamiento local de E2 descartado por costo computacional, se mueve a Colab
+## 2026-12-03: E2 entrenado en Kaggle (GPU Tesla T4), velocidad y VRAM medidas
+
+**Qué:** se lanzó el mismo `src/train.py --experimento e2 --usuario cuchuyrrumi` en un notebook de Kaggle (GPU Tesla T4, cuenta verificada con teléfono para habilitar el acelerador). El dataset y `windows.parquet` se regeneraron en Kaggle y se verificaron idénticos a los locales comparando el contenido (suma de cada columna `label_*`/`mask_*` y la primera fila; el hash del archivo difería solo por la versión de pandas/pyarrow, no por los datos).
+**Velocidad medida:** ~1.2-1.3 s/lote (lote 1 a los 15s, lote 20 a los 40s, lote 100 a los 145s), frente a 15.4 s/lote en la RTX 4050 Laptop local: **~12 veces más rápido**.
+**VRAM:** 8.8 GiB usados de 15 GiB disponibles (~59%), frente al 92% de VRAM usada en la GPU local de 6 GB. Confirma que el cuello de botella local era la memoria, no solo el cómputo.
+**Evidencia:** capturas en `docs/evidencia_sprint2/e2_kaggle/` (GPU confirmada, entrenamiento avanzando por lotes, panel de la sesión de Kaggle con 99% de uso de GPU).
+**Quién:** Cuchuyrrumi, 03/12/2026.
+
+## 2026-12-03: Entrenamiento local de E2 descartado por costo computacional, se mueve a la nube
 
 **Qué:** se lanzó `python -m src.train --experimento e2 --usuario cuchuyrrumi` en la máquina de desarrollo del equipo (GPU RTX 4050 Laptop, 6 GB VRAM), con la configuración fija de `configs/default.yaml` (lote 16, AdamW, precisión mixta, SpecAugment). Se midió el tiempo real de los primeros lotes: lote 1 a los 2 s, lote 20 a los 295 s (19 lotes en 293 s, **15.4 s por lote** en promedio). Memoria usada: 5,639 MiB de los 6,141 MiB disponibles (92%).
 **Cálculo:** 1,079 lotes de entrenamiento por época × 15.4 s ≈ **4.6 horas solo para la fase de entrenamiento de UNA época** (sin contar validación). Con hasta 15 épocas posibles (parada temprana con paciencia 3), el entrenamiento completo habría tardado entre 1 y 3 días en esta GPU. Se detuvo el entrenamiento antes de la época 1 para no desperdiciar más tiempo.
 **Por qué pasa esto:** a diferencia de E0 (solo entrena la cabeza, pocos parámetros) y E4 (EfficientNet-B0 es mucho más chico, ~4M parámetros), E2 hace retropropagación completa por los 86.2M parámetros del AST (12 bloques de atención), con una GPU de laptop de 6 GB que ya usa el 92% de su VRAM disponible en ese proceso.
-**Decisión:** mover el entrenamiento de E2 a Google Colab (GPU T4 o mejor, gratuita), tal como ya preveía el riesgo "Sin GPU suficiente" de `PLAN.md`. El mismo `src/train.py` se usa sin cambios, solo corre en otra máquina.
-**Nota para el informe:** esta medición en sí misma es evidencia real y aprovechable para el criterio AG-C083 (requerimientos computacionales): demuestra concretamente por qué el fine-tuning completo de un Transformer de 86M de parámetros excede lo que permite una GPU de laptop de 6 GB, justificando el uso de Colab/Kaggle para este experimento específico.
+**Decisión:** mover el entrenamiento de E2 a la nube (GPU gratuita), tal como ya preveía el riesgo "Sin GPU suficiente" de `PLAN.md`. Se evaluaron Colab y Kaggle; se eligió **Kaggle** porque su modo "Save & Run All" corre el notebook como trabajo en segundo plano en los servidores de Kaggle, sin depender de mantener el navegador abierto (Colab gratuito se desconecta con la pestaña inactiva). El mismo `src/train.py` se usa sin cambios, solo corre en otra máquina.
+**Nota para el informe:** esta medición en sí misma es evidencia real y aprovechable para el criterio AG-C083 (requerimientos computacionales): demuestra concretamente por qué el fine-tuning completo de un Transformer de 86M de parámetros excede lo que permite una GPU de laptop de 6 GB, justificando el uso de Kaggle para este experimento específico.
 **Quién:** Cuchuyrrumi, 03/12/2026.
 
 ## 2026-12-03: Multietiqueta en AST confirmado, no hace falta pérdida propia
