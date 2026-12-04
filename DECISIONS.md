@@ -2,6 +2,27 @@
 
 Registro de decisiones del proyecto: qué se decidió, por qué, qué alternativas se consideraron y cuándo. Una entrada nueva por decisión, no se borran las anteriores.
 
+## 2026-12-04: Búsqueda de learning rate para E4 (corridas cortas de 3 épocas), el lr de AST es demasiado bajo para EfficientNet-B0
+
+**Qué:** el `lr_backbone` de `configs/default.yaml` (2e-5) está pensado para fine-tuning del AST. Se probaron dos valores mayores con `python scripts/e4_barrido_lr.py --lrs 3e-4 1e-3 --epocas 3`. Cada corrida usa una copia de la configuración que solo cambia `train.lr_backbone` (misma semilla 42, mismos datos y partición). Los resultados están en `outputs/results/hparam_e4/` (subcarpeta, para que `scripts/merge_results.py` no los mezcle con la tabla principal): `resumen.csv`, un CSV de resultados y uno de curva por learning rate. Documentación del script en `docs/E4_barrido_lr.md`.
+**Resultados medidos (una semilla, 3 épocas; la fila base es la corrida de 15 épocas):**
+
+| lr_backbone | Épocas | val_cmap en época 3 | val_cmap mejor | test cmAP | test AUROC | test F1 | test top-1 |
+|---|---|---|---|---|---|---|---|
+| 2e-5 (base) | 15 | 0.187 | 0.292 | 0.244 | 0.737 | 0.235 | 0.684 |
+| **3e-4** | 3 | **0.358** | 0.358 | 0.284 | 0.765 | 0.260 | 0.723 |
+| 1e-3 | 3 | 0.346 | 0.346 | 0.272 | 0.774 | 0.254 | 0.714 |
+
+**Decisión:** el mejor learning rate por validación en la época 3 es 3e-4. Se elige por `val_cmap`, no por prueba. Con solo 3 épocas, 3e-4 ya supera en validación y en prueba a la corrida base de 15 épocas (val 0.358 frente a 0.292; test cmAP 0.284 frente a 0.244). El 1e-3 queda cerca en validación y tiene el mayor AUROC de prueba (0.774).
+**Costo medido:** igual que la corrida base: VRAM pico 2,002 MB, unos 259 a 264 s por época y 10.7 a 11.3 ms por ventana. Las dos corridas del barrido costaron 776 s y 791 s (unos 13 min cada una).
+**Limitaciones:**
+- Una sola semilla (42) y solo 3 épocas por corrida. La comparación a la misma época favorece a los learning rates altos, que convergen más rápido; no se sabe cómo terminarían a 15 épocas ni si el early stopping los detendría antes por sobreajuste (en 3e-4 el cmAP de entrenamiento ya llega a 0.655 en la época 3).
+- Solo dos valores nuevos (3e-4 y 1e-3), no una malla completa. No se probó 1e-4 ni 5e-5.
+- El resultado oficial de E4 en la tabla comparativa sigue siendo la corrida base de 15 épocas con la configuración del equipo (`outputs/results/e4_brayan.csv`, lr 2e-5). Una corrida completa de 15 épocas con 3e-4 sería el siguiente paso para actualizarlo (unos 66 min).
+- La columna `commit` de los CSV del barrido dice `47d141a`, el hash de un repositorio git local de Brayan que no existe en GitHub. No sirve para reproducir; la referencia válida es esta entrada y los archivos de configuración del barrido (la corrida usa `configs/default.yaml` con solo `lr_backbone` cambiado).
+- Se descartó el diseño inicial del barrido (tres valores de 15 épocas, unas 3.3 h) por costo de tiempo.
+**Quién:** Brayan, 04/12/2026.
+
 ## 2026-12-04: E4 (EfficientNet-B0 preentrenada en ImageNet) entrenado localmente por Brayan, resultados y condiciones de la corrida
 
 **Qué:** `python -m src.train --experimento e4 --usuario brayan` con `configs/default.yaml` sin cambios (semilla 42, lote 16, precisión mixta, `lr_backbone` 2e-5, que está pensado para AST). El log-mel (1024x128) se duplica a 3 canales y se entrena toda la red (fine-tuning completo) con cabeza lineal de 29 salidas. Corrió las 15 épocas completas: la parada temprana (paciencia 3 sobre `val_cmap`) nunca se activó. Resultados en `outputs/results/e4_brayan.csv`, curva en `outputs/figures/e4_brayan_curva.csv`.
