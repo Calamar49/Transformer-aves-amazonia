@@ -82,7 +82,7 @@ Cada persona entrega su resultado como una fila (o varias, si corre más de una 
 
 ## 2. Lo que cambia en cada experimento (y solo esto)
 
-| | E0 (libre) | E1 (Frank) | E2 (tú) | E4 (libre) |
+| | E0 (Joseph) | E1 (Frank) | E2 (tú) | E4 (Brayan) |
 |---|---|---|---|---|
 | **Arquitectura base** | AST (`MIT/ast-finetuned-audioset-10-10-0.4593`) | AST (igual) | AST (igual) | EfficientNet-B0 (`torchvision`, pesos `IMAGENET1K_V1`) |
 | **Qué parte se entrena** | Solo la cabeza nueva (clasificador a 29 clases) | Cabeza + últimos N bloques del backbone (probar N=2 y N=4) | Cabeza + **todo** el backbone | Toda la red (no hay nada preentrenado congelado) |
@@ -111,10 +111,19 @@ Este paso lo estoy haciendo ahora mismo (quedó a medias cuando me preguntaste p
 
 ## 4. Orden sugerido para las 4 personas
 
-1. **E0 (quien lo elija) entrena primero.** Es el más barato y el que valida que todo el pipeline (datos, pérdida, métricas) funciona de punta a punta. Si algo está mal en la configuración compartida, mejor descubrirlo aquí, antes de que las otras 3 personas pierdan tiempo de GPU.
-2. En cuanto E0 corra sin errores y el formato de `outputs/results.csv` quede confirmado, **Frank (E1), tú (E2) y quien elija E4 entrenan en paralelo**, ya que no dependen entre sí.
+1. **Joseph (E0) entrena primero.** Es el más barato y el que valida que todo el pipeline (datos, pérdida, métricas) funciona de punta a punta. Si algo está mal en la configuración compartida, mejor descubrirlo aquí, antes de que las otras 3 personas pierdan tiempo de GPU.
+2. En cuanto E0 corra sin errores y el formato de `outputs/results.csv` quede confirmado, **Frank (E1), tú (E2) y Brayan (E4) entrenan en paralelo**, ya que no dependen entre sí.
 
-## 5. Checklist antes de empezar a entrenar (cada persona)
+## 5. Asignación final
+
+| Experimento | Integrante |
+|---|---|
+| E0 | Joseph |
+| E1 | Frank |
+| E2 | Tú (Cuchuyrrumi) |
+| E4 | Brayan |
+
+## 6. Checklist antes de empezar a entrenar (cada persona)
 
 - [ ] `git pull`, confirmar mismo commit que el resto del equipo.
 - [ ] Generar `windows.parquet` y comparar el hash SHA-256 con los demás.
