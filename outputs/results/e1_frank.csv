@@ -1,0 +1,2 @@
+experimento,usuario,semilla,commit,epocas_corridas,parametros_entrenables,parametros_totales,umbral_elegido_en_validacion,val_cmap,val_auroc_macro,val_f1_macro,val_top1,test_cmap,test_auroc_macro,test_f1_macro,test_top1,vram_pico_mb,tiempo_total_s,tiempo_por_epoca_s,latencia_por_ventana_ms,dispositivo
+e1,frank,42,0fec78e,6,28375325,86211101,0.1,0.37792588362133145,0.8270034557069762,0.27547219668284934,0.7359801488833747,0.2939389222436474,0.7878369155031342,0.250985176685276,0.6951003541912633,3363.5,6324.7,1054.1,75.25,cuda
