@@ -5,6 +5,7 @@ outputs/*
 !outputs/figures/
 outputs/figures/*
 !outputs/figures/*_curva.csv
+!outputs/figures/*_curvas.png
 checkpoints/
 *.flac
 *.wav
