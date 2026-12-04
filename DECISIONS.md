@@ -2,6 +2,30 @@
 
 Registro de decisiones del proyecto: qué se decidió, por qué, qué alternativas se consideraron y cuándo. Una entrada nueva por decisión, no se borran las anteriores.
 
+## 2026-12-04: E4 (EfficientNet-B0 preentrenada en ImageNet) entrenado localmente por Brayan, resultados y condiciones de la corrida
+
+**Qué:** `python -m src.train --experimento e4 --usuario brayan` con `configs/default.yaml` sin cambios (semilla 42, lote 16, precisión mixta, `lr_backbone` 2e-5, que está pensado para AST). El log-mel (1024x128) se duplica a 3 canales y se entrena toda la red (fine-tuning completo) con cabeza lineal de 29 salidas. Corrió las 15 épocas completas: la parada temprana (paciencia 3 sobre `val_cmap`) nunca se activó. Resultados en `outputs/results/e4_brayan.csv`, curva en `outputs/figures/e4_brayan_curva.csv`.
+**Resultados medidos (una sola semilla):**
+
+| | cmAP | AUROC macro | F1 macro | Top-1 |
+|---|---|---|---|---|
+| Validación | 0.292 | 0.783 | 0.192 | 0.690 |
+| Prueba | 0.244 | 0.737 | 0.235 | 0.684 |
+
+Umbral elegido en validación: 0.25. Parámetros entrenables: 4,044,697 (todos).
+**Curva de aprendizaje:** `val_cmap` sube de 0.152 (época 1) a 0.292 (época 15) y todavía no se estabiliza, así que el tope de 15 épocas puede estar limitando el resultado. El cmAP de entrenamiento llega a 0.635, claramente por encima del de validación, y la pérdida de validación no baja desde la época 2 (0.269 a 0.298): señal de sobreajuste a los sitios de entrenamiento o de diferencia entre sitios; esta corrida sola no permite separar las dos causas.
+**Costo computacional medido (GPU local, RTX 3050 Laptop, 6 GB):** VRAM pico 2,002 MB, 265.5 s por época en promedio, 3,982 s en total (unos 66 min), latencia de inferencia 10.9 ms por ventana de 5 s. Comparación de E0 (mismo `train.py`, otra GPU): 43.2 ms por ventana y 1,090 MB, pero E0 entrena solo 23,837 parámetros.
+**Comparación con E0 (misma partición, una semilla cada uno):** cmAP de prueba 0.244 frente a 0.199; AUROC macro 0.737 frente a 0.739 (equivalentes); F1 macro 0.235 frente a 0.189. La comparación con AST entrenado completo (E2) queda pendiente de sus resultados.
+**Verificación de datos:** `outputs/windows/windows.parquet` regenerado localmente con `scripts/make_windows.py` y la partición de `configs/default.yaml` (train S01, S04, S05, S10 con 17,268 ventanas; val S02 con 2,160; prueba S06 y S08 con 4,320). SHA-256 `a9433ef16bcd11dda6ca2e4d188a9fb635e0e10b0f9700fe0d8a07c8e81c6d16`, generado con pandas 2.3.3 y pyarrow 25.0.1; difiere del hash de Joseph (pandas 3.1.2, pyarrow 26.0.1), lo esperado entre versiones. Comprobación por contenido: 29 columnas `label_*` con 38,930 etiquetas positivas en total y 688,692 entradas activas en las 29 columnas `mask_*`. Falta compararlas con las de los demás integrantes.
+**Entorno:** Python 3.10.11 (no 3.12 como el lock de E0), torch 2.11.0+cu128, transformers 5.20.2 (el lock indica 5.26.0). No se probó que estas diferencias de versión cambien los resultados.
+**Limitaciones conocidas de esta corrida:**
+- Una sola semilla (42); no se corrieron 43 y 44.
+- No se probó ningún otro learning rate: 2e-5 viene de AST y puede no ser el adecuado para EfficientNet-B0. Es el candidato natural para la búsqueda de hiperparámetros que pide la rúbrica.
+- En validación, tres especies (`grfdov1`, `rufant3`, `dutant2`) no tienen ninguna ventana positiva, lo que afecta el cmAP de validación.
+- Los cmAP de validación y de prueba (0.292 y 0.244) se calculan sobre sitios distintos, así que su diferencia no es por sí sola una medida de sobreajuste.
+- La columna `commit` del CSV dice `desconocido` porque la corrida se hizo desde una copia descargada como ZIP, sin `.git`.
+**Quién:** Brayan, 04/12/2026.
+
 ## 2026-12-04: E0 (baseline, backbone congelado) entrenado localmente por Joseph, resultados y condiciones de la corrida
 
 **Qué:** `python -m src.train --experimento e0 --usuario joseph` con `configs/default.yaml` sin cambios (semilla 42, lote 16, precisión mixta). Parada temprana en la época 7: la mejor `val_cmap` fue la de la época 4 y las épocas 5, 6 y 7 no la superaron. Resultados en `outputs/results/e0_joseph.csv`, curva en `outputs/figures/e0_joseph_curva.csv` y gráfico en `outputs/figures/e0_joseph_curvas.png`.
