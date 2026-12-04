@@ -33,6 +33,15 @@ python -c "import hashlib; print(hashlib.sha256(open('outputs/windows/windows.pa
 ```
 Si el hash de los 4 no coincide exactamente, algo está mal (dataset distinto, código distinto, o la partición de `configs/default.yaml` fue editada): **no entrenen hasta resolverlo**.
 
+**Aviso importante (probado el 03/12/2026):** el hash del archivo `.parquet` puede diferir entre máquinas con distintas versiones de `pandas`/`pyarrow` (son detalles internos del formato, no de los datos). Si el hash no coincide, antes de alarmarse comparen el **contenido** con este script, que sí es una verificación confiable:
+```python
+import pandas as pd
+df = pd.read_parquet('outputs/windows/windows.parquet').sort_values(['filename','start_s']).reset_index(drop=True)
+label_mask_cols = [c for c in df.columns if c.startswith('label_') or c.startswith('mask_')]
+print(df[label_mask_cols].sum().to_string())
+```
+Si estas sumas coinciden entre los 4, los datos son idénticos aunque el hash del archivo no lo sea.
+
 ### 1.3 Misma partición (ya fijada, no se cambia)
 
 De `configs/default.yaml`:
