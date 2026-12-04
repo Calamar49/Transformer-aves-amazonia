@@ -2,6 +2,13 @@
 
 Registro de decisiones del proyecto: qué se decidió, por qué, qué alternativas se consideraron y cuándo. Una entrada nueva por decisión, no se borran las anteriores.
 
+## 2026-12-03: Multietiqueta en AST confirmado, no hace falta pérdida propia
+
+**Qué:** se verificó que `ASTForAudioClassification` con `config.problem_type = "multi_label_classification"` calcula la pérdida como `BCEWithLogitsLoss()(logits, labels)` (confirmado leyendo el código fuente de `ForSequenceClassificationLoss` en la librería `transformers`, y con una prueba sintética: logits (4, 29), loss = 0.7142, no es NaN, coincide exactamente con `BCEWithLogitsLoss` calculado a mano por fuera).
+**Por qué importa:** `PLAN.md` anotaba este punto como riesgo ("la documentación de HF no detalla el multietiqueta en AST: verifícalo con una prueba pequeña"). Queda resuelto: no se necesita escribir una función de pérdida propia.
+**Nota sobre la máscara:** como la decisión de cajas largas (27/11/2026) fue etiquetar siempre, la columna `mask_*` de `windows.parquet` es todo 1.0 por ahora, así que `BCEWithLogitsLoss` simple (sin ponderar) es exactamente equivalente a una versión con máscara. Si en el futuro se decide enmascarar alguna especie/ventana, ahí sí habría que reemplazar esto por `BCEWithLogitsLoss(reduction="none")` multiplicado por la máscara.
+**Quién:** verificado el 03/12/2026, antes de que el equipo empiece a entrenar E0/E1/E2/E4.
+
 ## 2026-11-27: E0 se mueve al Sprint 2
 
 **Qué:** el baseline E0 (AST con backbone congelado, linear probing) se entrena como primer paso del Sprint 2, no del Sprint 1.
