@@ -70,7 +70,24 @@ Si estuviera en mis manos cambiar el experimento, ajustaría el learning rate po
 
 ## 8. Tres preguntas que podrían hacerte en la sustentación
 
-_Propuestas; ensaya tus respuestas._
-1. ¿Por qué usaron EfficientNet-B0 como arquitectura alternativa y no otra CNN?
-2. ¿Por qué sus cifras de BirdSet no se pueden comparar directamente con las de ustedes?
-3. ¿Qué indica que el cmAP de entrenamiento (0.63) sea mucho mayor que el de validación (0.29) en E4?
+**1. ¿Por qué usaron EfficientNet-B0 como arquitectura alternativa y no otra CNN?**
+
+Por tres motivos prácticos. Primero, BirdSet ya la evalúa frente a AST en este dataset, lo que ancla nuestra prueba a la literatura. Segundo, pesa unos 4 millones de parámetros y cabe fácil en mi GPU de 6 GB usando apenas 2 GB de VRAM. Tercero, viene preentrenada (en ImageNet) igual que AST (en AudioSet) en E0–E2; así aislamos el cambio de arquitectura (Transformer vs. CNN) manteniendo el mismo esquema de transfer learning. Evaluamos usar PANNs CNN14 —más adecuada por estar preentrenada en audio—, pero requería dependencias externas y no nos daba el tiempo.
+
+**2. ¿Por qué sus cifras de BirdSet no se pueden comparar directamente con las de ustedes?**
+
+Porque el planteamiento experimental es otro. Ellos entrenan con audios focales de Xeno-Canto y evalúan en soundscapes, metiendo un salto de dominio. Nosotros entrenamos y evaluamos dentro de soundscapes del mismo dataset, divididos por sitio. Por eso sus métricas (como un cmAP de 0.18) son solo una referencia de magnitud: tener puntajes más altos no implica un modelo superior, sino una tarea distinta.
+
+**3. ¿Qué indica que el cmAP de entrenamiento (0.63) sea mucho mayor que el de validación (0.29) en E4?**
+
+Apunta a sobreajuste hacia los sitios de entrenamiento o a diferencias acústicas reales entre ubicaciones; con una sola corrida no puedo aislar qué pesa más. Lo concreto es que la pérdida de validación se estanca desde la época 2 mientras el entrenamiento sigue subiendo. Como validación y prueba usan sitios distintos, esa brecha por sí sola no prueba sobreajuste, pero el análisis de errores confirma que el desempeño varía por ubicación (0.216 en S06 frente a 0.255 en S08).
+
+**Otras preguntas posibles**
+
+**¿Por qué elegiste 3e-4 como learning rate?**
+
+Por el cmAP de validación en la época 3: marcó 0.358 frente a 0.346 con 1e-3. Lo decidí mirando solo validación para no contaminar el conjunto de prueba. Al ser una semilla y 3 épocas, no afirmo que sea el valor óptimo, pero sí supera claramente al 2e-5 inicial.
+
+**¿Qué harías con más tiempo?**
+
+Correría E4 completo usando 3e-4 y tres semillas distintas para confirmar si la mejora es estable y medir su varianza. Mi resultado oficial sigue siendo el de 2e-5 a 15 épocas, y ese número subestima lo que realmente rinde EfficientNet-B0.
