@@ -44,7 +44,11 @@ LibriSpeech 960 h y Switchboard 300 h (voz, en inglés). Métrica: tasa de error
 
 ## 7. Crítica personal
 
-_Pendiente: esta parte es tuya y no se puede delegar. Escribe qué te convenció, qué no y qué cambiarías._
+Lo que me convenció es lo simple y barato que es: enmascarar bloques de frecuencia y de tiempo sobre el espectrograma no necesita datos extra, y la ablación del paper muestra que el enmascaramiento de frecuencia y de tiempo aportan más que la deformación temporal, que es la parte más cara. Además explica algo que vi en mis experimentos: la brecha entre el cmAP de entrenamiento (0.63) y el de validación (0.29) en E4 es típica de sobreajuste, y el paper muestra que un aumento fuerte convierte el sobreajuste en subajuste.
+
+Lo que no me convenció es que solo se prueba en voz (LibriSpeech y Switchboard), no en audio de aves, y con un cómputo enorme (32 TPU durante días) que no se parece a mi caso. Mi duda, que es una hipótesis mía y no un resultado del paper, es si en soundscapes con llamados cortos y solapados el enmascaramiento podría tapar un llamado que sí tiene etiqueta.
+
+Yo mediría su efecto en nuestros datos, entrenando E4 con y sin SpecAugment y comparando el cmAP de validación y de prueba, antes de afirmar que ayuda en este problema.
 
 ## 8. Tres preguntas que podrían hacerte en la sustentación
 

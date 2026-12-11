@@ -44,7 +44,11 @@ Entrenamiento: 36,493 grabaciones monofónicas de Sudamérica (1500 especies) de
 
 ## 7. Crítica personal
 
-_Pendiente: esta parte es tuya y no se puede delegar. Escribe qué te convenció, qué no y qué cambiarías._
+Lo que me convenció es que el paper deja a la vista el proceso: la tabla de búsqueda de hiperparámetros muestra qué aportó cada cambio, y el aumento de datos fue el salto más grande (MLRAP de 0.474 a 0.679). Me sirve porque en E4 también vi que un ajuste (el learning rate) movía el resultado más que otras decisiones.
+
+Lo que no me convenció es la validación: sale del mismo conjunto de xeno-canto, no de soundscapes, así que no mide el cambio de dominio que es lo difícil de este problema. Además trabajan con fragmentos de 1 segundo y una métrica distinta (MLRAP), por lo que sus cifras no se pueden comparar con nuestro cmAP. En mi análisis de errores de E4 vi que el rendimiento cambia según el sitio (cmAP 0.216 en S06 y 0.255 en S08), algo que una validación mezclada no habría mostrado.
+
+Yo validaría siempre con sitios separados, como hacemos nosotros, y lo usaría solo como referencia histórica de una CNN para aves.
 
 ## 8. Tres preguntas que podrían hacerte en la sustentación
 

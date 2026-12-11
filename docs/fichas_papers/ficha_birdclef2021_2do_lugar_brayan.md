@@ -44,7 +44,11 @@ Entrenamiento: unas 63,000 grabaciones cortas de xeno-canto (397 especies). Prue
 
 ## 7. Crítica personal
 
-_Pendiente: esta parte es tuya y no se puede delegar. Escribe qué te convenció, qué no y qué cambiarías._
+Lo que más me convenció es la honestidad con la validación: los autores reconocen que su puntuación privada (0.689) quedó por debajo incluso del mínimo de su bootstrap (0.706), es decir, que la validación local no predijo bien el sitio nuevo. Eso respalda nuestra decisión de partir por sitio y de reportar la variación entre sitios, y se parece a lo que vi en E4 con S06 y S08.
+
+Lo que no me convenció es que el resultado dependa de un ensamble enorme (9 modelos con 6 semillas cada uno), que con una GPU de 6 GB no sería viable, y de metadatos de lugar y fecha que nosotros no usamos. También ajustaron el percentil de decisión mirando la tabla pública, que es una forma de afinar con datos de prueba, algo que nosotros evitamos al elegir el umbral solo con validación.
+
+De este paper tomaría las ideas baratas: usar un backbone preentrenado en ImageNet con pérdida binaria multietiqueta (lo que ya hace mi E4), el suavizado de etiquetas y el mixup. El ensamble y el posprocesamiento con metadatos los dejaría fuera.
 
 ## 8. Tres preguntas que podrían hacerte en la sustentación
 
