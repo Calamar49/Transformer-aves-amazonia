@@ -1,17 +1,23 @@
 """Demo Gradio (Sprint 3.3): sube un clip de audio, el sistema lo corta en ventanas de
 5 s y devuelve las especies de ave mas probables en cada una.
 
-Uso:
+Uso local:
     python app.py                                   # usa el mejor checkpoint que encuentre
     python app.py --experimento e2 --usuario cuchuyrrumi
     python app.py --checkpoint outputs/checkpoints/e0_joseph_mejor.pt --experimento e0
 
+En Hugging Face Spaces: define la variable de entorno HF_CHECKPOINT_REPO con el repo del
+modelo (ej. "Calamar49/aves-amazonia-e2") y, si el archivo no se llama "e2_mejor.pt",
+tambien HF_CHECKPOINT_FILE. app.py lo descarga automaticamente la primera vez.
+
 Funciona sin GPU (usa CPU si no hay CUDA disponible). Si no encuentra ningun checkpoint
-entrenado, lanza igual con el modelo recien inicializado (E0, backbone congelado) y lo
-avisa en la propia interfaz: sirve para probar que el pipeline de audio -> espectrograma
--> tabla de especies funciona de principio a fin, pero las probabilidades no sirven.
+(ni local ni en Hugging Face Hub), lanza igual con el modelo recien inicializado (E0,
+backbone congelado) y lo avisa en la propia interfaz: sirve para probar que el pipeline
+de audio -> espectrograma -> tabla de especies funciona de principio a fin, pero las
+probabilidades no sirven.
 """
 import argparse
+import os
 import sys
 from pathlib import Path
 
@@ -40,14 +46,32 @@ def encontrar_mejor_checkpoint(checkpoints_dir: Path):
     return elegido, experimento
 
 
+def descargar_checkpoint_de_hf():
+    """Si existe la variable HF_CHECKPOINT_REPO, descarga el checkpoint desde Hugging Face Hub
+    (pensado para correr en Spaces, donde outputs/checkpoints/ no existe)."""
+    repo_id = os.environ.get("HF_CHECKPOINT_REPO")
+    if not repo_id:
+        return None, None
+    nombre_archivo = os.environ.get("HF_CHECKPOINT_FILE", "e2_cuchuyrrumi_mejor.pt")
+    experimento = nombre_archivo.split("_")[0]
+    try:
+        from huggingface_hub import hf_hub_download
+        ruta = hf_hub_download(repo_id=repo_id, filename=nombre_archivo)
+        return Path(ruta), experimento
+    except Exception as exc:
+        print(f"No se pudo descargar el checkpoint de Hugging Face Hub ({repo_id}): {exc}")
+        return None, None
+
+
 def cargar_sistema(args):
     cfg = load_config(args.config)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     fe = build_feature_extractor(cfg)
 
-    species_all = pd.read_parquet("outputs/windows/windows.parquet").filter(like="label_").columns
-    species = [c.replace("label_", "") for c in species_all]
-    nombres = pd.read_csv("data/raw/species.csv").set_index("Species eBird Code")
+    especies_df = pd.read_csv("outputs/eda/selected_species.csv")
+    species = especies_df["code"].tolist()
+    nombres = especies_df.set_index("code").rename(
+        columns={"common_name": "Common Name", "scientific_name": "Scientific Name"})
 
     if args.checkpoint:
         ruta_checkpoint = Path(args.checkpoint)
@@ -55,6 +79,8 @@ def cargar_sistema(args):
     else:
         checkpoints_dir = Path("outputs/checkpoints")
         ruta_checkpoint, experimento_detectado = encontrar_mejor_checkpoint(checkpoints_dir)
+        if ruta_checkpoint is None:
+            ruta_checkpoint, experimento_detectado = descargar_checkpoint_de_hf()
         experimento = args.experimento or experimento_detectado or "e0"
 
     kwargs = {"n_bloques": args.n_bloques} if experimento == "e1" else {}

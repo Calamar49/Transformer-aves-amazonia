@@ -6,6 +6,10 @@ outputs/*
 outputs/figures/*
 !outputs/figures/*_curva.csv
 !outputs/figures/*_curvas.png
+!outputs/figures/error_*.png
+!outputs/eda/
+outputs/eda/*
+!outputs/eda/selected_species.csv
 checkpoints/
 *.flac
 *.wav
