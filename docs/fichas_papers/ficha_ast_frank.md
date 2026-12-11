@@ -9,7 +9,7 @@ Gong, Y., Chung, Y.-A., & Glass, J. (2021). AST: Audio spectrogram transformer. 
 ## Datos de verificación
 
 - Fuente donde se consultó (Scopus / IEEE Xplore / arXiv): arXiv, [versión 3](https://arxiv.org/abs/2104.01778).
-- Enlace abierto y leído completo: [pendiente de Frank]. [PDF de arXiv](https://arxiv.org/pdf/2104.01778)
+- Enlace abierto y leído completo: sí. [PDF de arXiv](https://arxiv.org/pdf/2104.01778)
 - Idioma: inglés
 
 ## 1. Problema que resuelve (2–3 líneas)
