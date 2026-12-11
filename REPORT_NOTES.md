@@ -2,7 +2,7 @@
 
 Notas con cifras reales para redactar el informe final. Cada párrafo cita de dónde sale el número (script, archivo en `outputs/`, commit). No se escribe ningún número que no esté medido.
 
-## Sprint 1 — Comprensión del negocio
+## Sprint 1: Comprensión del negocio
 
 **Problema:** identificar especies de aves de la Amazonía peruana (reserva Inkaterra Amazónica, Madre de Dios) a partir de grabaciones de audio de selva, para apoyar el monitoreo de biodiversidad sin depender de observación humana en campo.
 
@@ -21,7 +21,7 @@ Notas con cifras reales para redactar el informe final. Cada párrafo cita de d�
 
 **Criterio de éxito:** las 3 metas de la rúbrica (accuracy/cmAP, recall por clase, IoU no aplica aquí porque no hay segmentación; en este proyecto se reemplaza por cmAP, AUROC y F1 macro, ver `PLAN.md`) y que E2 (fine-tuning completo) supere claramente a E0 y E4 en la partición de prueba.
 
-## Sprint 1 — Entorno y cómputo (paso 1.1)
+## Sprint 1: Entorno y cómputo (paso 1.1)
 
 Medido el 27/11/2026 en la máquina de desarrollo del equipo:
 
@@ -34,17 +34,17 @@ Con 6 GB de VRAM, AST (86.6 M parámetros) debería entrenar con lotes de 16 y p
 
 Entorno final verificado: `torch` 2.11.0+cu128, `transformers` 5.24.1, `torch.cuda.is_available()` = True, GPU detectada correctamente (NVIDIA GeForce RTX 4050 Laptop GPU).
 
-## Sprint 1 — EDA (paso 1.2)
+## Sprint 1: EDA (paso 1.2)
 
 Ejecutado `scripts/download_data.py --annotations-only` y `scripts/analyze_annotations.py --propose-splits` el 27/11/2026. Las cifras coinciden exactamente con `docs/DATASET.md`: 16,482 filas totales, 14,798 identificadas, 1,684 sin identificar, 21 grabaciones, 7 sitios, 132 especies, 36 con ≥100 llamados, 29 seleccionadas (≥100 llamados y ≥4 sitios).
 
 Cajas largas (>60 s): 299 cajas, 56,610 s en total. Como cota superior sin descontar solapes entre especies, eso equivale al 74.9% de las 21 horas de audio; el porcentaje real de segundos únicos cubiertos es menor porque varias especies cantan a la vez, pero sigue siendo una fracción grande. Decisión pendiente de confirmar con el equipo (ver pregunta en la conversación): etiquetar como positivas todas las ventanas que solapan estas cajas (opción b de `PLAN.md`), en vez de descartarlas o enmascararlas, porque son rachas reales de cantos fusionados (pausas < 5 s), no una sola nota sostenida.
 
-## Sprint 1 — Selección de especies y partición (paso 1.3)
+## Sprint 1: Selección de especies y partición (paso 1.3)
 
 29 especies seleccionadas. Partición por sitio elegida: entrenamiento = S01+S04+S05+S10 (5,819 llamados, 57.1%), validación = S02 (1,681 llamados, 16.5%), prueba = S06+S08 (2,686 llamados, 26.4%). De las 29 especies, 26 tienen llamados en las tres particiones; 3 (Dusky-throated Antshrike, Gray-fronted Dove, Rufous-fronted Antthrush) no tienen llamados en el sitio de validación con ninguna partición candidata probada (límite real del dataset con solo 7 sitios), aunque sí en entrenamiento y en prueba. Detalle completo en `DECISIONS.md` (2026-11-27).
 
-## Sprint 1 — Ventanas y etiquetas (paso 1.4)
+## Sprint 1: Ventanas y etiquetas (paso 1.4)
 
 Ejecutado `scripts/make_windows.py` el 27/11/2026 (decisión de cajas largas = opción b, confirmada con el usuario). Resultado: **23,748 ventanas** en total (train 17,268 con solape de 2.5 s, validación 2,160, prueba 4,320, sin solape). Las 3 especies sin llamados en validación (`dutant2`, `grfdov1`, `rufant3`) coinciden exactamente con lo anticipado en la decisión de partición (ver `DECISIONS.md`).
 
@@ -54,7 +54,7 @@ Nota: la duración de cada grabación se asumió en 3,600.0 s (documentado en `d
 
 **Verificación con audio real (una vez terminada la descarga):** las 21 grabaciones miden exactamente 3,600.0 s a 32,000 Hz (coincide con el supuesto usado en `make_windows.py`, no hizo falta regenerar las ventanas). Se revisaron visualmente 10 ventanas de muestra (espectrogramas en `outputs/windows/verificacion_manual/`): una positiva simple muestra bandas tonales claras y repetidas (llamado de `hauthr1`), una positiva con 4 especies muestra varias bandas simultáneas superpuestas (coro del amanecer), y las negativas muestran solo ruido de fondo sin estructura tonal clara (consistente con la limitación ya documentada de llamados débiles sin etiquetar). Validación cruzada adicional: 0 diferencias en 41,731 combinaciones ventana×especie contra una implementación de referencia.
 
-## Sprint 1 — Espectrogramas y dataset (paso 1.5)
+## Sprint 1: Espectrogramas y dataset (paso 1.5)
 
 `src/data.py`: `VentanasAudioDataset` + `build_dataloader`, usando `ASTFeatureExtractor` de `MIT/ast-finetuned-audioset-10-10-0.4593` (128 bins mel, `max_length` 1024, normalización con media -4.2677393 y desviación 4.5689974 de AudioSet, confirmado contra la configuración real descargada del checkpoint). Prueba con un lote de validación: `input_values` (16, 1024, 128), `labels`/`mask` (16, 29). El espectrograma de ejemplo confirma visualmente que una ventana de 5 s ocupa solo los primeros ~500 fotogramas de los 1024 disponibles; el resto es relleno constante, como anticipaba `PLAN.md`.
 
@@ -62,19 +62,45 @@ Nota: la duración de cada grabación se asumió en 3,600.0 s (documentado en `d
 
 Los 5 pasos (1.1 a 1.5) están terminados según los criterios de `PLAN.md`. Ningún modelo se entrenó en este sprint (decisión tomada el 27/11, ver `DECISIONS.md`); el modelado arranca en el Sprint 2 con E0.
 
-## Sprint 2 — E2 (fine-tuning completo), progreso parcial del entrenamiento en Kaggle (GPU T4)
+## Sprint 2: cerrado (11/12/2026)
 
-Entrenamiento lanzado el 03/12/2026 (`src/train.py --experimento e2 --usuario cuchuyrrumi`). Velocidad real medida: ~1.3-1.4 s/lote (frente a 15.4 s/lote en la GPU local), ~29 minutos por época. Registro de las primeras épocas (actualizar al terminar):
+Los 4 experimentos obligatorios (E0, E1, E2, E4) se entrenaron bajo el protocolo compartido de `docs/PLAN_SPRINT2_EXPERIMENTOS.md`, cada uno por una persona distinta, y quedaron en `outputs/results.csv`:
 
-| Época | train_loss | val_loss | train_cmap | val_cmap | tiempo |
-|---|---|---|---|---|---|
-| 1 | 0.0928 | 0.2775 | 0.5572 | 0.4012 | 1752.2 s |
-| 2 | 0.0590 | 0.2728 | 0.7564 | 0.4226 | 1742.3 s |
+| Experimento | Quién | cmAP prueba | AUROC macro prueba | F1 macro prueba | Top-1 prueba | VRAM pico | Tiempo total |
+|---|---|---|---|---|---|---|---|
+| E0 (baseline, backbone congelado) | Joseph | 0.1988 | 0.7385 | 0.1890 | 0.5549 | 1,090 MB | 3,773.5 s (local) |
+| E1 (fine-tuning parcial, 4 bloques) | Frank | 0.2939 | 0.7878 | 0.2510 | 0.6951 | 3,363.5 MB | 6,324.7 s (local) |
+| E2 (fine-tuning completo) | Cuchuyrrumi | **0.3469** | 0.8076 | 0.3001 | 0.7406 | ~9,200 MB (aproximado) | 10,482 s (Kaggle T4) |
+| E4 (EfficientNet-B0, alternativa) | Brayan | 0.2438 | 0.7371 | 0.2346 | 0.6836 | 2,001.8 MB | 3,982.2 s (local) |
 
-`val_cmap` mejora época a época hasta ahora (sin activarse la parada temprana todavía). Pendiente: completar el entrenamiento, correr `scripts/plot_curves.py`, y subir `outputs/results/e2_cuchuyrrumi.csv` + la figura de la curva.
+Confirma la hipótesis del proyecto (declarada el 27/11/2026): E2 (fine-tuning completo) > E1 (parcial) > E4 (CNN alternativa) > E0 (baseline congelado), con un costo de cómputo claramente mayor en E2. Detalle completo, incidentes y limitaciones de cada experimento en `docs/Informe_Sprint2.docx`.
 
-## Pendiente (Sprint 2)
+**Incidente documentado:** el checkpoint de E2 y su CSV de resultados originales se perdieron cuando la sesión interactiva de Kaggle se reinició sola después de terminar el entrenamiento (ver `DECISIONS.md`, 2026-12-04). Se reconstruyeron `outputs/results/e2_cuchuyrrumi.csv` y la curva de aprendizaje a partir del registro de consola que seguía visible en el navegador; 3 métricas de validación de la mejor época, el VRAM pico exacto y la latencia de inferencia quedaron genuinamente sin poder recuperarse (marcadas `no_disponible` en el CSV, nunca inventadas). Consecuencia directa para el Sprint 3: **no existe ningún checkpoint de E2 disponible** para el análisis de errores ni para la demo, salvo que el equipo decida reentrenarlo.
 
-- E0 (baseline, backbone congelado) como primer paso.
-- Verificar el multietiqueta en AST con una prueba pequeña antes de entrenar (riesgo ya anotado en `PLAN.md`).
-- Probar `pos_weight` o muestreo balanceado por el desbalance de clases.
+## Sprint 3: Limitaciones (paso 3.2)
+
+Limitaciones del dataset (Hopping, Kahl y Klinck, 2022, DOI 10.5281/zenodo.7079124, CC BY 4.0), medidas en `docs/DATASET.md`:
+- **Un solo anotador** (Raven Pro) marcó los llamados e ignoró explícitamente los muy débiles: algunas ventanas etiquetadas como "negativas" probablemente contienen aves cantando que no quedaron anotadas. Esto es ruido de etiqueta sistemático, no aleatorio.
+- **Cobertura temporal mínima:** solo la hora del amanecer (05:00-06:00 hora de Perú), en 3 fechas al azar, de 7 de los 10 sitios disponibles. El modelo no tiene ninguna evidencia de cómo cantan estas especies a otras horas del día.
+- **Un solo lugar:** las 21 grabaciones vienen de una sola reserva (Madre de Dios, Perú). La generalización a otras zonas de la Amazonía, con otra composición de especies o otro ruido de fondo, no está garantizada ni fue probada.
+- **Pocas unidades independientes:** 7 sitios en total repartidos en entrenamiento (4), validación (1) y prueba (2); la partición por sitio evita la fuga de datos (regla 8 de `CLAUDE.md`), pero el número de sitios de prueba es demasiado pequeño para generalizar el margen de error reportado.
+- **3 de las 29 especies** (`dutant2`, `grfdov1`, `rufant3`) no tienen ningún llamado en el sitio de validación (ver `DECISIONS.md`, 2026-11-27): su umbral de decisión y su comportamiento durante el entrenamiento no se pudieron vigilar, solo evaluar al final en prueba.
+
+Limitaciones propias de los 4 modelos entrenados:
+- **Una sola semilla por experimento** (no las 3 previstas en `configs/default.yaml`, por el costo de tiempo del equipo en 3.5 semanas): no hay forma de distinguir, con lo que tenemos, cuánta de la diferencia entre E0/E1/E2/E4 es la arquitectura/estrategia y cuánta es variación de semilla.
+- **La búsqueda de hiperparámetros se hizo sobre E4** (el barrido de learning rate de Brayan, ver `DECISIONS.md`), no sobre E2 como proponía originalmente `PLAN.md`; E4 corrió con una tasa de aprendizaje pensada para AST (2e-5), no optimizada para una CNN, así que su resultado oficial (cmAP 0.244) probablemente subestima lo que EfficientNet-B0 puede lograr (el barrido encontró 0.358 en validación con lr=3e-4, a solo 3 épocas).
+- **E1 solo se entrenó con N=4 bloques descongelados**, falta la variante N=2 prevista en la matriz de experimentos de `PLAN.md`.
+- **A E2 le faltan 3 métricas de validación de la mejor época** (val_auroc_macro, val_f1_macro, val_top1), perdidas con el reinicio de Kaggle.
+- **Costo computacional real medido:** E2 (fine-tuning completo) es el más caro, ~29 min/época en GPU T4 de Kaggle y ~9.2 GB de VRAM (aproximado); E4 es el más barato, 4.4 min/época y solo 2 GB de VRAM, con la latencia de inferencia más baja (10.9 ms/ventana). Ver tabla completa arriba y en `outputs/results.csv`.
+- **Comparación con la literatura (no es una comparación justa, hay que explicarlo así en el informe):** BirdSet (Rauch et al., 2025) reporta cmAP 0.18 con AST en este mismo dataset como conjunto de prueba PER, pero entrenado con grabaciones focales de Xeno-canto, **sin usar datos de este sitio**. Nuestro E2 (cmAP 0.3469) entrena dentro del dominio (otros sitios de la misma reserva), así que el número más alto no demuestra un mejor modelo, demuestra una tarea más fácil por el dominio compartido.
+- **E3 (AST sin preentrenar) y E2b (LoRA) no se corrieron**, por ser opcionales y por el límite de tiempo (regla de recorte de `PLAN.md`): no hay forma de medir, con datos propios, cuánto aporta específicamente el preentrenamiento en AudioSet frente a entrenar la misma arquitectura desde cero.
+
+## Sprint 3: Ética y ODS (paso 3.4)
+
+**Sesgo de muestreo:** el dataset solo representa el amanecer de una reserva de Madre de Dios, anotado por una sola persona que ignoró los llamados débiles. Un sistema entrenado así puede subestimar sistemáticamente especies de canto suave o nocturnas, y no debe usarse para inferir presencia/ausencia de una especie en otro lugar, hora o estación sin volver a validar.
+
+**Privacidad (Ley N.° 29733, Protección de Datos Personales, Perú):** el dataset son grabaciones de sonido ambiente de selva (CC BY 4.0), sin micrófonos dirigidos a personas; el riesgo de datos personales es bajo. Verificación pendiente antes de usar cualquier clip en la demo pública: escuchar que no haya voces humanas identificables de el equipo de campo que instaló los grabadores (parte del "terminado cuando" de la demo, 3.3).
+
+**Impacto social y ODS:** vinculado a **ODS 15 (Vida de ecosistemas terrestres)**. El monitoreo acústico automático de aves es una herramienta real de conservación: permite vigilar biodiversidad en zonas de difícil acceso de la Amazonía sin presencia humana constante, relevante frente a la deforestación en Madre de Dios. El prototipo del equipo es una demostración académica a pequeña escala (29 especies, 7 sitios, 3 fechas), no un sistema listo para monitoreo operativo: ese es precisamente el límite que hay que declarar con honestidad en el informe (ver limitaciones arriba), siguiendo la Recomendación sobre la Ética de la Inteligencia Artificial de la UNESCO (2021) en cuanto a no sobrerrepresentar las capacidades reales del sistema.
+
+**Sesgo de las predicciones (no solo del dataset):** como ninguna semilla se repitió 3 veces, no se puede separar qué parte del desempeño por especie (tabla de AP por especie, Sprint 3.1) es una limitación real del modelo y qué parte es ruido de una sola corrida; esto se declara explícitamente al interpretar los resultados por especie, para no sacar conclusiones más fuertes de las que el experimento permite.
