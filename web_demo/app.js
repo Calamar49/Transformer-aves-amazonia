@@ -1,6 +1,7 @@
 let especies = [];
 let sesionOrt = null;
 let audioFile = null;
+let historial = JSON.parse(localStorage.getItem("historialRegistros") || "[]");
 
 document.querySelectorAll(".tab-btn").forEach(btn => {
   btn.addEventListener("click", () => {
@@ -8,6 +9,7 @@ document.querySelectorAll(".tab-btn").forEach(btn => {
     document.querySelectorAll(".panel").forEach(p => p.classList.remove("activo"));
     btn.classList.add("activo");
     document.getElementById("panel-" + btn.dataset.tab).classList.add("activo");
+    if (btn.dataset.tab === "historial") dibujarHistorial();
   });
 });
 
@@ -15,18 +17,24 @@ document.getElementById("umbral").addEventListener("input", (e) => {
   document.getElementById("umbralValor").textContent = e.target.value;
 });
 
+function fichaEspecieHTML(sp, prob) {
+  const probHTML = prob !== undefined ? `<div class="prob">${(prob * 100).toFixed(1)}%</div>` : "";
+  return `<div class="ficha-especie-card">
+    <span class="codigo">${sp.code}</span>
+    <div class="comun">${sp.common_name}</div>
+    <div class="cientifico">${sp.scientific_name}</div>
+    ${probHTML}
+  </div>`;
+}
+
 async function iniciar() {
   const estado = document.getElementById("estado");
   estado.textContent = "Cargando lista de especies...";
   const resp = await fetch("species.json");
   especies = await resp.json();
 
-  const tbody = document.querySelector("#tablaCatalogo tbody");
-  for (const sp of especies) {
-    const tr = document.createElement("tr");
-    tr.innerHTML = `<td>${sp.code}</td><td>${sp.common_name}</td><td><i>${sp.scientific_name}</i></td>`;
-    tbody.appendChild(tr);
-  }
+  const contCatalogo = document.getElementById("fichasCatalogo");
+  contCatalogo.innerHTML = especies.map(sp => fichaEspecieHTML(sp)).join("");
 
   estado.textContent = "Cargando modelo (345 MB, puede tardar la primera vez)...";
   sesionOrt = await ort.InferenceSession.create("model/e2_ast_fp32.onnx", { executionProviders: ["wasm"] });
@@ -79,6 +87,44 @@ function dibujarEspectrograma(espectro1024x128) {
   ctx.putImageData(img, 0, 0);
 }
 
+function guardarEnHistorial(nombreArchivo, duracion, nVentanas, resultados) {
+  historial.unshift({
+    fecha: new Date().toLocaleString("es-PE"),
+    archivo: nombreArchivo,
+    duracion: duracion.toFixed(1),
+    nVentanas,
+    especies: resultados.map(r => ({ code: r.code, common_name: r.common_name, scientific_name: r.scientific_name, prob: r.prob })),
+  });
+  historial = historial.slice(0, 50);
+  localStorage.setItem("historialRegistros", JSON.stringify(historial));
+}
+
+function dibujarHistorial() {
+  const cont = document.getElementById("listaHistorial");
+  if (historial.length === 0) {
+    cont.innerHTML = '<p class="vacio">Todavía no hay registros. Ve a "Nuevo registro" para analizar un clip.</p>';
+    return;
+  }
+  cont.innerHTML = historial.map((r, i) => {
+    const especiesHTML = r.especies.length
+      ? `<div class="grid-fichas">${r.especies.map(sp => fichaEspecieHTML(sp, sp.prob)).join("")}</div>`
+      : '<p class="vacio">Ninguna especie superó el umbral en este registro.</p>';
+    return `<div class="ficha-registro">
+      <div class="encabezado-ficha">
+        <span class="num-registro">Registro #${historial.length - i}: ${r.archivo}</span>
+        <span class="fecha">${r.fecha} · ${r.nVentanas} ventana(s), ${r.duracion} s</span>
+      </div>
+      <div style="margin-top:10px;">${especiesHTML}</div>
+    </div>`;
+  }).join("");
+}
+
+document.getElementById("botonLimpiarHistorial").addEventListener("click", () => {
+  historial = [];
+  localStorage.removeItem("historialRegistros");
+  dibujarHistorial();
+});
+
 document.getElementById("botonAnalizar").addEventListener("click", async () => {
   const estado = document.getElementById("estado");
   const boton = document.getElementById("botonAnalizar");
@@ -124,14 +170,14 @@ document.getElementById("botonAnalizar").addEventListener("click", async () => {
     }
     resultados.sort((a, b) => b.prob - a.prob);
 
-    const tbody = document.querySelector("#tablaResultados tbody");
-    tbody.innerHTML = "";
-    for (const r of resultados) {
-      const tr = document.createElement("tr");
-      tr.innerHTML = `<td>${r.code}</td><td>${r.common_name}</td><td><i>${r.scientific_name}</i></td><td>${(r.prob * 100).toFixed(1)}%</td>`;
-      tbody.appendChild(tr);
-    }
-    estado.textContent = `${nVentanas} ventana(s) de ${windowS} s analizadas (clip de ${duracion.toFixed(1)} s).`;
+    const contResultado = document.getElementById("fichasResultado");
+    contResultado.innerHTML = resultados.length
+      ? resultados.map(r => fichaEspecieHTML(r, r.prob)).join("")
+      : '<p class="vacio">Ninguna especie superó el umbral elegido.</p>';
+
+    guardarEnHistorial(audioFile.name, duracion, nVentanas, resultados);
+
+    estado.textContent = `${nVentanas} ventana(s) de ${windowS} s analizadas (clip de ${duracion.toFixed(1)} s). Guardado en el historial.`;
   } catch (err) {
     estado.textContent = "Error: " + err.message;
     console.error(err);
