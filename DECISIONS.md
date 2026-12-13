@@ -166,3 +166,30 @@ Umbral elegido en validación: 0.10. Parámetros entrenables: 23,837 de 86,211,1
 **Pendiente real:** Joseph (E0), Frank (E1) y Brayan (E4) necesitan correr este script y commitear los CSV/figuras resultantes (son chicos, no el checkpoint). Cuchuyrrumi (E2) no puede correrlo: el checkpoint de E2 se perdio con el reinicio de la sesion de Kaggle (ver entrada del 2026-12-04) y no hay plan de volver a entrenar solo para esto; el analisis de errores de E2 queda documentado como limitacion, no inventado.
 **Verificado:** corrida de humo con `--prueba-rapida --sin-checkpoint` (modelo sin entrenar, 32 ventanas), confirma que el script corre de principio a fin sin errores; los numeros de esa corrida de humo no se usan para nada (se usaron y se borraron).
 **Quien:** escrito por Claude, a pedido del usuario, en sesion del 2026-12-11.
+
+## 2026-12-13: Demo 100% navegador con ONNX, para desplegar gratis sin limite de RAM de servidor
+
+**Que:** se exporto el checkpoint de E2 a ONNX (`scripts/export_onnx.py`), y se construyo una
+version estatica de la demo (`web_demo/`) que corre el preprocesamiento de audio y la
+inferencia enteramente en el navegador con `onnxruntime-web`, sin ningun servidor Python.
+**Por que:** los intentos anteriores de desplegar app.py (Gradio) en un host gratis fallaron:
+Hugging Face Spaces exige PRO de pago para Gradio/Docker incluso en hardware gratis; Render
+free tier da solo 512 MB de RAM, y el modelo real (con `transformers`, que importa `torch` por
+dentro aunque solo se use para el preprocesamiento) usa ~830 MB. Una version 100% en el
+navegador no tiene ese limite (usa la RAM del dispositivo del usuario), asi que puede alojarse
+gratis en un host estatico como Netlify.
+**Validacion:** se reimplemento el espectrograma log-mel estilo Kaldi (que usa internamente
+`ASTFeatureExtractor`) en JavaScript puro (`web_demo/fbank.js`), verificando primero una version
+intermedia en numpy contra `torchaudio.compliance.kaldi.fbank` real (diferencia maxima 0.0094),
+y despues el port a JavaScript contra esa misma version en numpy con Node.js (diferencia maxima
+4.8e-7). La demo completa probada en el navegador (Chrome, via el panel de Claude) con el
+mismo clip real de `meapar` usado en el Sprint 3: dio 99.9% de probabilidad, igual que el
+pipeline real en Python.
+**Problema encontrado y resuelto:** el checkpoint cuantizado a int8 (90 MB, pensado
+originalmente para un servidor con poca RAM) no corre en `onnxruntime-web`: el runtime WASM del
+navegador no implementa el operador `ConvInteger` que usa la cuantizacion dinamica. Como en el
+navegador no hay limite de 512 MB, se uso el modelo sin cuantizar (fp32, 345 MB).
+**Limitacion:** el archivo `.onnx` (345 MB) no se subio a git, porque GitHub rechaza archivos de
+mas de 100 MB; hay que generarlo localmente con `scripts/export_onnx.py` antes de desplegar
+(instrucciones en `web_demo/README.md`).
+**Quien:** a pedido del usuario, por la fecha limite (hasta el 14/12/2026).

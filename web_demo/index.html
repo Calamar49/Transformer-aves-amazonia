@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Catálogo de identificación de aves - Amazonía peruana</title>
+<script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.19.2/dist/ort.min.js"></script>
+<script src="fbank.js"></script>
+<style>
+  body { font-family: 'Nunito', system-ui, sans-serif; margin: 0; background: #f5f5f4; color: #1c1917; }
+  .encabezado { background: linear-gradient(135deg, #14532d 0%, #166534 45%, #3f6212 100%);
+    padding: 28px 32px; color: #f0fdf4; }
+  .encabezado h1 { margin: 0 0 6px 0; font-size: 1.6rem; }
+  .encabezado p { margin: 0; color: #dcfce7; font-size: 0.95rem; }
+  .contenedor { max-width: 980px; margin: 0 auto; padding: 24px; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 18px; }
+  .tab-btn { padding: 10px 18px; border: 1px solid #d6d3d1; border-radius: 10px; background: white;
+    cursor: pointer; font-size: 0.95rem; }
+  .tab-btn.activo { background: #166534; color: white; border-color: #166534; }
+  .tarjeta { border: 1px solid #d6d3d1; border-radius: 14px; padding: 18px; background: white;
+    margin-bottom: 16px; }
+  .panel { display: none; }
+  .panel.activo { display: block; }
+  input[type=file] { margin: 10px 0; }
+  input[type=range] { width: 100%; }
+  button.principal { background: #16a34a; color: white; border: none; padding: 12px 20px;
+    border-radius: 10px; font-size: 1rem; cursor: pointer; }
+  button.principal:disabled { background: #a8a29e; cursor: wait; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #e7e5e4; }
+  th { background: #166534; color: white; }
+  .aviso { background: #fef9c3; border: 1px solid #fde047; border-radius: 10px; padding: 12px 16px;
+    font-size: 0.85rem; }
+  #estado { font-size: 0.9rem; color: #57534e; }
+  canvas { width: 100%; max-width: 500px; background: black; border-radius: 8px; }
+</style>
+</head>
+<body>
+
+<div class="encabezado">
+  <h1>🦜 Catálogo de identificación de aves de la Amazonía peruana</h1>
+  <p>Sistema inteligente SIS070 · 2026-II · Universidad Andina del Cusco · todo corre en tu navegador, sin servidor</p>
+</div>
+
+<div class="contenedor">
+  <div class="tabs">
+    <button class="tab-btn activo" data-tab="identificar">🔎 Identificar</button>
+    <button class="tab-btn" data-tab="catalogo">📖 Catálogo de especies</button>
+    <button class="tab-btn" data-tab="acerca">ℹ️ Acerca del proyecto</button>
+  </div>
+
+  <div id="panel-identificar" class="panel activo">
+    <div class="tarjeta aviso">
+      Esta version corre el modelo E2 (AST, fine-tuning completo, cmAP de prueba 0.347) exportado a
+      ONNX, <b>100% en tu navegador</b> (no se sube tu audio a ningun servidor). El espectrograma y
+      el preprocesamiento de audio se recalcularon en JavaScript y se validaron contra la version
+      en Python (diferencia menor a 0.0001).
+    </div>
+    <div class="tarjeta">
+      <h3>Registrar un nuevo clip</h3>
+      <input type="file" id="audioInput" accept="audio/*">
+      <div>
+        <label>Umbral de probabilidad: <span id="umbralValor">0.3</span></label>
+        <input type="range" id="umbral" min="0.05" max="0.95" step="0.05" value="0.3">
+      </div>
+      <button class="principal" id="botonAnalizar" disabled>🔎 Identificar especies</button>
+      <p id="estado"></p>
+    </div>
+    <div class="tarjeta">
+      <h3>Espectrograma (primera ventana)</h3>
+      <canvas id="espectrograma" width="500" height="150"></canvas>
+    </div>
+    <div class="tarjeta">
+      <h3>Especies detectadas</h3>
+      <table id="tablaResultados"><thead><tr><th>Especie</th><th>Nombre común</th><th>Nombre científico</th><th>Probabilidad</th></tr></thead><tbody></tbody></table>
+    </div>
+  </div>
+
+  <div id="panel-catalogo" class="panel">
+    <div class="tarjeta">
+      <h3>Las 29 especies que reconoce el sistema</h3>
+      <table id="tablaCatalogo"><thead><tr><th>Código</th><th>Nombre común</th><th>Nombre científico</th></tr></thead><tbody></tbody></table>
+    </div>
+  </div>
+
+  <div id="panel-acerca" class="panel">
+    <div class="tarjeta">
+      <h3>El problema</h3>
+      <p>Identificar especies de aves de la Amazonía peruana (reserva Inkaterra Amazónica, Madre de Dios)
+      a partir de grabaciones de audio de selva. Vinculado al ODS 15 (vida de ecosistemas terrestres).</p>
+      <h3>Resultado principal</h3>
+      <table>
+        <tr><th>Experimento</th><th>Estrategia</th><th>cmAP de prueba</th></tr>
+        <tr><td>E0</td><td>AST, backbone congelado</td><td>0.199</td></tr>
+        <tr><td>E1</td><td>AST, ajuste parcial</td><td>0.294</td></tr>
+        <tr><td><b>E2</b></td><td><b>AST, ajuste completo (esta demo)</b></td><td><b>0.347</b></td></tr>
+        <tr><td>E4</td><td>EfficientNet-B0 (CNN)</td><td>0.244</td></tr>
+      </table>
+      <h3>Hallazgo principal</h3>
+      <p>La especie <code>rufant3</code> explica entre 13% y 20% de todos los falsos positivos en los
+      4 modelos probados. Es una de las 3 especies sin ningún llamado en el sitio de validación.</p>
+      <h3>Limitaciones</h3>
+      <p>Solo 29 especies, un solo sitio/hora del día, una sola semilla por experimento, un solo
+      anotador humano. Prototipo académico, no un sistema de monitoreo operativo.</p>
+      <p><b>Dataset:</b> Hopping, Kahl y Klinck (2022), DOI 10.5281/zenodo.7079124, CC BY 4.0.<br>
+      <b>Código:</b> <a href="https://github.com/Calamar49/Transformer-aves-amazonia" target="_blank">github.com/Calamar49/Transformer-aves-amazonia</a></p>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
