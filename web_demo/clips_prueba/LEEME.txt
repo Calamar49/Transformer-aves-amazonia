@@ -20,4 +20,20 @@ pluant1_3475.wav
   Nota: baja el umbral de la demo a 0.3 o menos para que aparezca en la tabla (con 0.3 justo
   deberia aparecer; si no sale, bajalo a 0.2 para estar seguro).
 
+rufant3_S08_550.wav
+  Especie esperada: rufant3, Rufous-tailed Antbird (Drymophila genei)
+  Confianza real del modelo: 99.9% (deteccion muy clara)
+  Sitio S08, grabacion PER_006_S08_20190116_100007Z.flac, segundo 550
+
+butwoo1_S08_2350.wav
+  Especie esperada: butwoo1
+  Confianza real del modelo: 94.1% (deteccion muy clara)
+  Sitio S08, grabacion PER_020_S08_20190131_100007Z.flac, segundo 2350
+
+blfant1_S06_930.wav
+  Especie esperada: blfant1
+  Confianza real del modelo: 91.9% (deteccion clara), aunque el modelo tambien asigna
+  93.3% a rufant3 en esta misma ventana (ambas especies con llamados similares presentes)
+  Sitio S06, grabacion PER_012_S06_20190120_100007Z.flac, segundo 930
+
 Todos son clips de 5 segundos exactos, formato wav, listos para subir directo a la demo.
