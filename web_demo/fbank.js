@@ -163,5 +163,5 @@ window.calcularEspectrogramaAST = function (waveform16k) {
       salida[t * numMelBins + m] = valorRelleno;
     }
   }
-  return salida;
+  return { datos: salida, framesReales: framesACopiar, numMelBins };
 };

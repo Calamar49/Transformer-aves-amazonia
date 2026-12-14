@@ -60,22 +60,26 @@ async function decodificarYRemuestrear(file, sampleRateObjetivo) {
   return { datos: renderizado.getChannelData(0), duracion };
 }
 
-function dibujarEspectrograma(espectro1024x128) {
+function dibujarEspectrograma(espectro) {
+  const { datos, framesReales, numMelBins } = espectro;
   const canvas = document.getElementById("espectrograma");
   const ctx = canvas.getContext("2d");
-  const ancho = 500, alto = 128;
+  const ancho = Math.max(1, Math.round(500 * framesReales / 1024)), alto = numMelBins;
   canvas.width = ancho; canvas.height = alto;
   const img = ctx.createImageData(ancho, alto);
   let minV = Infinity, maxV = -Infinity;
-  for (let i = 0; i < espectro1024x128.length; i++) {
-    if (espectro1024x128[i] < minV) minV = espectro1024x128[i];
-    if (espectro1024x128[i] > maxV) maxV = espectro1024x128[i];
+  for (let t = 0; t < framesReales; t++) {
+    for (let m = 0; m < numMelBins; m++) {
+      const v = datos[t * numMelBins + m];
+      if (v < minV) minV = v;
+      if (v > maxV) maxV = v;
+    }
   }
   for (let x = 0; x < ancho; x++) {
-    const t = Math.floor(x / ancho * 1024);
+    const t = Math.min(framesReales - 1, Math.floor(x / ancho * framesReales));
     for (let y = 0; y < alto; y++) {
       const m = alto - 1 - y;
-      const v = espectro1024x128[t * 128 + m];
+      const v = datos[t * numMelBins + m];
       const norm = (v - minV) / (maxV - minV + 1e-9);
       const idx = (y * ancho + x) * 4;
       img.data[idx] = Math.floor(norm * 255);
@@ -152,7 +156,7 @@ document.getElementById("botonAnalizar").addEventListener("click", async () => {
       const entrada = window.calcularEspectrogramaAST(trozo);
       if (!primerEspectro) primerEspectro = entrada;
 
-      const tensor = new ort.Tensor("float32", entrada, [1, 1024, 128]);
+      const tensor = new ort.Tensor("float32", entrada.datos, [1, 1024, 128]);
       const salida = await sesionOrt.run({ input_values: tensor });
       const logits = salida.logits.data;
       for (let j = 0; j < especies.length; j++) {
