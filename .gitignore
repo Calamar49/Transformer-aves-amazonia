@@ -13,6 +13,7 @@ outputs/eda/*
 checkpoints/
 *.flac
 *.wav
+!web_demo/clips_prueba/*.wav
 *.pt
 *.pth
 *.ckpt

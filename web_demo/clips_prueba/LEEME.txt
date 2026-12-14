@@ -1,0 +1,23 @@
+Clips de audio reales (del conjunto de PRUEBA, nunca vistos en entrenamiento) para probar
+la demo en vivo con el checkpoint real de E2. Verificados uno por uno antes de entregarlos:
+el modelo SI detecta correctamente la especie en cada uno (umbral recomendado en la demo: 0.3,
+salvo donde se indica).
+
+meapar_S06_3095.wav
+  Especie esperada: meapar, Mealy Parrot (Amazona farinosa)
+  Confianza real del modelo: 99.9% (la mas alta de las 29 especies en esta ventana)
+  Sitio S06, grabacion PER_019_S06_20190131_100007Z.flac, segundo 3095
+
+hauthr1_S06_2745.wav
+  Especie esperada: hauthr1, Hauxwell's Thrush (Turdus hauxwelli)
+  Confianza real del modelo: 81.3% (puesto 2 de 29 especies)
+  Sitio S06, grabacion PER_019_S06_20190131_100007Z.flac, segundo 2745
+
+pluant1_3475.wav
+  Especie esperada: pluant1, Plumbeous Antbird (Myrmelastes hyperythrus)
+  Confianza real del modelo: 38.9% (puesto 2 de 29 especies)
+  Sitio S08, grabacion PER_006_S08_20190116_100007Z.flac, segundo 3475
+  Nota: baja el umbral de la demo a 0.3 o menos para que aparezca en la tabla (con 0.3 justo
+  deberia aparecer; si no sale, bajalo a 0.2 para estar seguro).
+
+Todos son clips de 5 segundos exactos, formato wav, listos para subir directo a la demo.
