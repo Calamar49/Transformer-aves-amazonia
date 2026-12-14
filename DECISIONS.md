@@ -204,3 +204,18 @@ bloqueaba ese tipo de tunel) en todos los entregables: `Poster_final.pdf`,
 `Diapositivas_final.pdf` e `Informe_final.docx` deben actualizarse con este link.
 **Quien:** el usuario desplego el sitio en su cuenta de Netlify; confirmado funcionando en
 sesion con Claude.
+
+## 2026-12-14: Modelo ONNX de la demo web cuantizado (345 MB -> 90 MB) para acelerar la carga
+
+**Que:** se agrego `scripts/quantize_onnx.py` y se cambio `web_demo/app.js` para cargar
+`model/e2_ast_matmul_int8.onnx` en vez del fp32 (345 MB -> 90 MB, carga inicial ~4 veces mas
+rapida). Se probaron tres formas de cuantizar antes de llegar a esta:
+1. Dinamica completa (QOperator): genera `ConvInteger`, que `onnxruntime-web` no soporta (mismo
+   problema ya documentado el 13/12/2026).
+2. Estatica (QDQ) con calibracion de 40 ventanas reales: corre en el navegador, pero degrada
+   demasiado la precision (diferencia de probabilidad hasta 0.97 frente al modelo original).
+3. Dinamica solo de las capas MatMul (deja Conv y Gemm en fp32): no genera `ConvInteger`, y
+   mantiene la precision (diferencia de probabilidad maxima 0.12, media 0.04, top-1 igual en
+   14/15 ventanas reales de prueba). Validado tambien en el navegador con el caso conocido
+   `meapar_S06_3095.wav`: 99.9%, identico al resultado con fp32.
+**Quien:** a pedido del usuario, para que la demo cargue mas rapido.

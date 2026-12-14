@@ -23,22 +23,42 @@ problema por completo: nunca corre nada en un servidor.
   prueba conocidos (ver `DECISIONS.md`, 13/12/2026).
 - `species.json`: las 29 especies (codigo, nombre comun, nombre cientifico), generado desde
   `outputs/eda/selected_species.csv`.
-- `model/`: **no esta en git** (el archivo `.onnx` pesa 345 MB, mas que el limite de 100 MB de
-  GitHub). Generarlo con `python scripts/export_onnx.py --experimento e2 --usuario cuchuyrrumi`
-  y copiarlo a `web_demo/model/e2_ast_fp32.onnx` antes de desplegar.
+- `model/`: **no esta en git** (el archivo `.onnx` pesa 90 MB). Generarlo con:
+  ```bash
+  python scripts/export_onnx.py --experimento e2 --usuario cuchuyrrumi
+  python scripts/quantize_onnx.py --entrada outputs/onnx/e2_ast.onnx --salida outputs/onnx/e2_ast_matmul_int8.onnx
+  ```
+  y copiar el resultado a `web_demo/model/e2_ast_matmul_int8.onnx` antes de desplegar.
 
-## Por que el modelo NO esta cuantizado aqui
+## Cuantizacion: por que solo las capas MatMul (14/12/2026)
 
-Se probo primero con el checkpoint cuantizado a int8 (90 MB, el mismo que se uso para medir si
-entraba en un servidor con 512 MB de RAM), pero el runtime WASM de `onnxruntime-web` no soporta
-el operador `ConvInteger` que usa la cuantizacion dinamica (error real, no teorico, visto en la
-consola del navegador). En el navegador no hay un limite de RAM tipo "512 MB de un plan gratis":
-es la memoria del dispositivo de quien lo usa, asi que se uso el modelo sin cuantizar (fp32,
-345 MB de descarga la primera vez, despues queda cacheado por el navegador).
+El modelo exportado sin cuantizar pesaba 345 MB, lo que hacia que la primera carga en el
+navegador tardara varios minutos en conexiones lentas. Se probaron tres formas de reducirlo:
+
+1. **Cuantizacion dinamica completa (formato QOperator, todas las capas)**: baja a 90 MB, pero
+   genera el operador `ConvInteger` para la unica capa Conv (la de patch embedding), que el
+   runtime WASM de `onnxruntime-web` no implementa (error real visto en la consola del
+   navegador, no teorico).
+2. **Cuantizacion estatica (formato QDQ, pesos y activaciones) con calibracion real**: no genera
+   `ConvInteger` y corre en el navegador, pero degrada demasiado la precision: diferencia de
+   probabilidad de hasta 0.97 frente al modelo original en una muestra de ventanas reales de
+   prueba (un transformer con LayerNorm/Softmax/Erf es sensible a cuantizar activaciones con
+   pocas muestras de calibracion).
+3. **Cuantizacion dinamica solo de las capas MatMul** (`scripts/quantize_onnx.py`, dejando Conv
+   y Gemm en fp32): tambien baja a 90 MB (la mayoria de los parametros del transformer estan en
+   las 96 capas MatMul), no genera `ConvInteger` (solo `MatMulInteger`, que si soporta
+   `onnxruntime-web`), y mantiene la precision: diferencia de probabilidad maxima 0.12, media
+   0.04, top-1 igual en 14/15 ventanas de prueba reales frente al modelo fp32. **Esta es la
+   opcion usada.** Probado en el navegador (Chromium, backend wasm) con el caso conocido
+   `meapar_S06_3095.wav`: 99.9%, identico al resultado con fp32.
+
+En el navegador no hay un limite de RAM tipo "512 MB de un plan gratis" (es la memoria del
+dispositivo de quien lo usa), pero un modelo mas chico siempre reduce el tiempo de descarga
+inicial, que es lo que mas se nota al abrir la demo por primera vez.
 
 ## Como desplegar en Netlify
 
-1. Genera el modelo (ver arriba) y confirma que `web_demo/model/e2_ast_fp32.onnx` existe.
+1. Genera el modelo (ver arriba) y confirma que `web_demo/model/e2_ast_matmul_int8.onnx` existe.
 2. Ve a [app.netlify.com/drop](https://app.netlify.com/drop).
 3. Arrastra la carpeta `web_demo/` completa (con `model/` adentro) a esa pagina.
 4. Netlify da una URL fija de inmediato (tipo `nombre-al-azar.netlify.app`), gratis, sin

@@ -36,8 +36,8 @@ async function iniciar() {
   const contCatalogo = document.getElementById("fichasCatalogo");
   contCatalogo.innerHTML = especies.map(sp => fichaEspecieHTML(sp)).join("");
 
-  estado.textContent = "Cargando modelo (345 MB, puede tardar la primera vez)...";
-  sesionOrt = await ort.InferenceSession.create("model/e2_ast_fp32.onnx", { executionProviders: ["wasm"] });
+  estado.textContent = "Cargando modelo (90 MB, puede tardar la primera vez)...";
+  sesionOrt = await ort.InferenceSession.create("model/e2_ast_matmul_int8.onnx", { executionProviders: ["wasm"] });
   estado.textContent = "Listo. Sube un clip de audio de al menos 5 segundos.";
   document.getElementById("botonAnalizar").disabled = false;
 }
