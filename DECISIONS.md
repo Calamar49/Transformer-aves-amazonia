@@ -193,3 +193,14 @@ navegador no hay limite de 512 MB, se uso el modelo sin cuantizar (fp32, 345 MB)
 mas de 100 MB; hay que generarlo localmente con `scripts/export_onnx.py` antes de desplegar
 (instrucciones en `web_demo/README.md`).
 **Quien:** a pedido del usuario, por la fecha limite (hasta el 14/12/2026).
+
+## 2026-12-14: Demo desplegada en Netlify, link final
+
+**Que:** la demo web (`web_demo/`) quedo desplegada en
+https://amazonia-aves.netlify.app/, verificado accesible (sitio, lista de especies y modelo
+ONNX responden 200). Reemplaza al link temporal de localtunnel
+(`aves-amazonia-sis070.loca.lt`, descontinuado el 13/12/2026 porque la red de la universidad
+bloqueaba ese tipo de tunel) en todos los entregables: `Poster_final.pdf`,
+`Diapositivas_final.pdf` e `Informe_final.docx` deben actualizarse con este link.
+**Quien:** el usuario desplego el sitio en su cuenta de Netlify; confirmado funcionando en
+sesion con Claude.

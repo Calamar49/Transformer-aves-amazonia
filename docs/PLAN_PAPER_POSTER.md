@@ -91,15 +91,17 @@ academico gratis). No hace falta LaTeX para esto.
 - `outputs/figures/error_e2_cuchuyrrumi_ejemplos.png` (ejemplos reales de aciertos/fallos)
 - Generar un QR del link de la demo con cualquier generador gratis (ej. qr-code-generator.com)
 
-### 2.4 Nota sobre el link de la demo para el poster
+### 2.4 Link de la demo para el poster (resuelto)
 
-El link actual (`https://aves-amazonia-sis070.loca.lt`) solo funciona mientras la laptop de
-Cuchuyrrumi este prendida corriendo la demo. Antes de imprimir el poster, confirmar con el
-equipo si:
-(a) se usa ese link igual (con el riesgo de que no funcione si revisan el poster despues), o
-(b) para entonces ya existe un link permanente (ver pendiente de despliegue en Hugging
-Face/Render, documentado en `DECISIONS.md`).
-Decision pendiente, no asumir ninguna de las dos sin confirmar con el equipo.
+Demo permanente, 100% en el navegador (sin servidor), desplegada en Netlify:
+
+**https://amazonia-aves.netlify.app/**
+
+Reemplaza cualquier mencion anterior al link de localtunnel
+(`aves-amazonia-sis070.loca.lt`, usado solo como prueba temporal y ya descontinuado porque la
+red de la universidad bloqueaba ese tipo de tunel) por esta URL, tanto en el poster como en las
+diapositivas. Ver `web_demo/README.md` y `DECISIONS.md` (13-14/12/2026) para el detalle de como
+se construyo esta version.
 
 ### 2.5 Terminado cuando
 

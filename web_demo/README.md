@@ -1,5 +1,7 @@
 # Demo 100% navegador (sin servidor)
 
+**Desplegada en: https://amazonia-aves.netlify.app/**
+
 Version estatica de la demo: todo el preprocesamiento de audio y la inferencia corren en el
 navegador del usuario con `onnxruntime-web`, no se sube ningun audio a ningun servidor. Pensada
 para alojarse gratis en un host de sitios estaticos (Netlify, GitHub Pages, Vercel estatico).
