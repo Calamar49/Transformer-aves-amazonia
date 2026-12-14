@@ -7,132 +7,194 @@
 <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.19.2/dist/ort.min.js"></script>
 <script src="fbank.js"></script>
 <style>
-  body { font-family: 'Nunito', system-ui, sans-serif; margin: 0; background: #f5f5f4; color: #1c1917; }
-  .encabezado { background: linear-gradient(135deg, #14532d 0%, #166534 45%, #3f6212 100%);
-    padding: 28px 32px; color: #f0fdf4; }
-  .encabezado h1 { margin: 0 0 6px 0; font-size: 1.6rem; }
-  .encabezado p { margin: 0; color: #dcfce7; font-size: 0.95rem; }
-  .contenedor { max-width: 1040px; margin: 0 auto; padding: 24px; }
-  .tabs { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
-  .tab-btn { padding: 10px 18px; border: 1px solid #d6d3d1; border-radius: 10px; background: white;
-    cursor: pointer; font-size: 0.95rem; }
-  .tab-btn.activo { background: #166534; color: white; border-color: #166534; }
-  .tarjeta { border: 1px solid #d6d3d1; border-radius: 14px; padding: 18px; background: white;
-    margin-bottom: 16px; }
+  * { box-sizing: border-box; }
+  body { font-family: 'Segoe UI', 'Nunito', system-ui, sans-serif; margin: 0; background: #f4f5f3; color: #1f2420; }
+
+  .layout { display: flex; min-height: 100vh; }
+
+  .barra-lateral { width: 260px; flex-shrink: 0; background: #0f2818;
+    background-image: linear-gradient(180deg, #0f2818 0%, #163a21 100%);
+    color: #e8efe9; padding: 28px 20px; position: sticky; top: 0; height: 100vh; }
+  .marca { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+  .marca .icono { width: 34px; height: 34px; border-radius: 8px; background: #3f6a46;
+    display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1rem; color: #e8efe9; }
+  .marca .titulo { font-size: 1.05rem; font-weight: 600; line-height: 1.25; }
+  .subtitulo-marca { font-size: 0.75rem; color: #a9bdac; margin: 0 0 30px 0; letter-spacing: 0.02em; }
+
+  .nav { display: flex; flex-direction: column; gap: 4px; }
+  .nav-item { display: flex; align-items: center; gap: 12px; padding: 11px 14px; border-radius: 8px;
+    color: #cdd9cf; text-decoration: none; cursor: pointer; font-size: 0.92rem; border: none;
+    background: transparent; width: 100%; text-align: left; font-family: inherit; }
+  .nav-item:hover { background: rgba(255,255,255,0.06); color: #ffffff; }
+  .nav-item.activo { background: #2f5537; color: #ffffff; font-weight: 600; }
+  .nav-item .marcador { width: 6px; height: 6px; border-radius: 50%; background: #6fae7a; flex-shrink: 0; }
+
+  .pie-lateral { margin-top: 40px; padding-top: 18px; border-top: 1px solid rgba(255,255,255,0.1);
+    font-size: 0.72rem; color: #8ca390; line-height: 1.5; }
+
+  .contenido { flex: 1; padding: 36px 44px; max-width: 980px; }
+  .encabezado-pagina { margin-bottom: 26px; }
+  .encabezado-pagina h2 { margin: 0 0 4px 0; font-size: 1.5rem; font-weight: 600; color: #15291a; }
+  .encabezado-pagina p { margin: 0; color: #5a6b5d; font-size: 0.9rem; }
+
   .panel { display: none; }
   .panel.activo { display: block; }
-  input[type=file] { margin: 10px 0; }
-  input[type=range] { width: 100%; }
-  button.principal { background: #16a34a; color: white; border: none; padding: 12px 20px;
-    border-radius: 10px; font-size: 1rem; cursor: pointer; }
+
+  .tarjeta { border: 1px solid #e2e5e1; border-radius: 12px; padding: 22px 26px; background: #ffffff;
+    margin-bottom: 18px; box-shadow: 0 1px 3px rgba(15, 40, 24, 0.04); }
+  .tarjeta h3 { margin: 0 0 14px 0; font-size: 1.02rem; font-weight: 600; color: #15291a; }
+
+  input[type=file] { margin: 6px 0 16px 0; font-size: 0.9rem; }
+  input[type=range] { width: 100%; accent-color: #2f5537; }
+  label { font-size: 0.88rem; color: #3b453c; }
+
+  button.principal { background: #1f4027; color: white; border: none; padding: 12px 22px;
+    border-radius: 8px; font-size: 0.92rem; font-weight: 600; cursor: pointer; letter-spacing: 0.01em; }
+  button.principal:hover { background: #2a5333; }
   button.principal:disabled { background: #a8a29e; cursor: wait; }
   button.secundario { background: white; color: #7f1d1d; border: 1px solid #d6d3d1; padding: 8px 14px;
-    border-radius: 8px; font-size: 0.85rem; cursor: pointer; }
-  table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
-  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #e7e5e4; }
-  th { background: #166534; color: white; }
-  #estado { font-size: 0.9rem; color: #57534e; }
-  canvas { width: 100%; max-width: 500px; background: black; border-radius: 8px; }
+    border-radius: 8px; font-size: 0.82rem; cursor: pointer; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+  th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid #edefec; }
+  th { background: #f1f3f0; color: #2a3a2c; font-weight: 600; }
+
+  #estado { font-size: 0.86rem; color: #5a6b5d; margin-top: 10px; }
+  canvas { width: 100%; max-width: 500px; background: #0a0a0a; border-radius: 8px; }
 
   .grid-fichas { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
-  .ficha-especie-card { border: 1px solid #d6d3d1; border-radius: 12px; padding: 12px 14px;
-    background: #fafaf9; border-left: 4px solid #166534; }
-  .ficha-especie-card .codigo { font-family: monospace; font-size: 0.75rem; color: #78716c;
-    background: #e7e5e4; padding: 1px 6px; border-radius: 6px; }
-  .ficha-especie-card .comun { font-weight: 700; margin: 6px 0 2px 0; }
-  .ficha-especie-card .cientifico { font-style: italic; color: #57534e; font-size: 0.85rem; }
-  .ficha-especie-card .prob { margin-top: 8px; font-size: 1.1rem; font-weight: 700; color: #166534; }
+  .ficha-especie-card { border: 1px solid #e2e5e1; border-radius: 10px; padding: 14px 16px;
+    background: #fafbf9; border-left: 3px solid #2f5537; }
+  .ficha-especie-card .codigo { font-family: 'Consolas', monospace; font-size: 0.72rem; color: #6b746c;
+    background: #e9ece7; padding: 2px 7px; border-radius: 5px; }
+  .ficha-especie-card .comun { font-weight: 600; margin: 8px 0 2px 0; font-size: 0.93rem; }
+  .ficha-especie-card .cientifico { font-style: italic; color: #5a6b5d; font-size: 0.82rem; }
+  .ficha-especie-card .prob { margin-top: 10px; font-size: 1.15rem; font-weight: 700; color: #1f4027; }
 
-  .ficha-registro { border: 1px solid #d6d3d1; border-radius: 14px; padding: 16px 18px;
-    background: white; margin-bottom: 14px; border-left: 5px solid #3f6212; }
+  .ficha-registro { border: 1px solid #e2e5e1; border-radius: 12px; padding: 18px 20px;
+    background: white; margin-bottom: 14px; border-left: 4px solid #2f5537;
+    box-shadow: 0 1px 3px rgba(15, 40, 24, 0.04); }
   .ficha-registro .encabezado-ficha { display: flex; justify-content: space-between; align-items: baseline;
     flex-wrap: wrap; gap: 8px; }
-  .ficha-registro .num-registro { font-weight: 700; color: #166534; }
-  .ficha-registro .fecha { font-size: 0.8rem; color: #78716c; }
-  .vacio { color: #78716c; font-style: italic; padding: 12px 0; }
+  .ficha-registro .num-registro { font-weight: 600; color: #1f4027; }
+  .ficha-registro .fecha { font-size: 0.78rem; color: #8a948b; }
+  .vacio { color: #8a948b; font-style: italic; padding: 12px 0; }
+
+  code { background: #eef0ec; padding: 1px 6px; border-radius: 5px; font-size: 0.85em; }
+  a { color: #1f4027; }
 </style>
 </head>
 <body>
 
-<div class="encabezado">
-  <h1>🦜 Sistema de registro de aves de la Amazonía peruana</h1>
-  <p>Sistema inteligente SIS070 · 2026-II · Universidad Andina del Cusco · todo corre en tu navegador, sin servidor</p>
-</div>
+<div class="layout">
+  <aside class="barra-lateral">
+    <div class="marca">
+      <div class="icono">SA</div>
+      <div class="titulo">Sistema de registro<br>de aves</div>
+    </div>
+    <p class="subtitulo-marca">AMAZONÍA PERUANA · SIS070</p>
 
-<div class="contenedor">
-  <div class="tabs">
-    <button class="tab-btn activo" data-tab="registro">📝 Nuevo registro</button>
-    <button class="tab-btn" data-tab="historial">📂 Historial de registros</button>
-    <button class="tab-btn" data-tab="catalogo">📖 Fichero de especies</button>
-    <button class="tab-btn" data-tab="acerca">ℹ️ Acerca del proyecto</button>
-  </div>
+    <nav class="nav">
+      <button class="nav-item activo" data-tab="registro"><span class="marcador"></span>Nuevo registro</button>
+      <button class="nav-item" data-tab="historial"><span class="marcador"></span>Historial de registros</button>
+      <button class="nav-item" data-tab="catalogo"><span class="marcador"></span>Fichero de especies</button>
+      <button class="nav-item" data-tab="acerca"><span class="marcador"></span>Acerca del proyecto</button>
+    </nav>
 
-  <div id="panel-registro" class="panel activo">
-    <div class="tarjeta">
-      <h3>Registrar un nuevo clip de campo</h3>
-      <input type="file" id="audioInput" accept="audio/*">
-      <div>
-        <label>Umbral de probabilidad: <span id="umbralValor">0.3</span></label>
-        <input type="range" id="umbral" min="0.05" max="0.95" step="0.05" value="0.3">
+    <div class="pie-lateral">
+      Universidad Andina del Cusco<br>
+      Inteligencia Artificial · 2026-II<br>
+      Procesamiento 100% local, en el navegador
+    </div>
+  </aside>
+
+  <main class="contenido">
+
+    <div id="panel-registro" class="panel activo">
+      <div class="encabezado-pagina">
+        <h2>Nuevo registro</h2>
+        <p>Sube un clip de audio de campo para identificar las especies presentes.</p>
       </div>
-      <button class="principal" id="botonAnalizar" disabled>🔎 Identificar especies</button>
-      <p id="estado"></p>
-    </div>
-    <div class="tarjeta">
-      <h3>Espectrograma (primera ventana)</h3>
-      <canvas id="espectrograma" width="500" height="150"></canvas>
-    </div>
-    <div class="tarjeta">
-      <h3>Especies detectadas en este registro</h3>
-      <div id="fichasResultado" class="grid-fichas"><p class="vacio">Sube un clip para ver los resultados aqui.</p></div>
-    </div>
-  </div>
-
-  <div id="panel-historial" class="panel">
-    <div class="tarjeta">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <h3 style="margin:0;">Historial de registros de esta sesión</h3>
-        <button class="secundario" id="botonLimpiarHistorial">Vaciar historial</button>
+      <div class="tarjeta">
+        <h3>Clip de audio</h3>
+        <input type="file" id="audioInput" accept="audio/*">
+        <div>
+          <label>Umbral de probabilidad: <span id="umbralValor">0.3</span></label>
+          <input type="range" id="umbral" min="0.05" max="0.95" step="0.05" value="0.3">
+        </div>
+        <div style="margin-top:14px;">
+          <button class="principal" id="botonAnalizar" disabled>Identificar especies</button>
+        </div>
+        <p id="estado"></p>
       </div>
-      <div id="listaHistorial" style="margin-top: 14px;"><p class="vacio">Todavía no hay registros. Ve a "Nuevo registro" para analizar un clip.</p></div>
+      <div class="tarjeta">
+        <h3>Espectrograma (primera ventana)</h3>
+        <canvas id="espectrograma" width="500" height="150"></canvas>
+      </div>
+      <div class="tarjeta">
+        <h3>Especies detectadas en este registro</h3>
+        <div id="fichasResultado" class="grid-fichas"><p class="vacio">Sube un clip para ver los resultados aquí.</p></div>
+      </div>
     </div>
-  </div>
 
-  <div id="panel-catalogo" class="panel">
-    <div class="tarjeta">
-      <h3>Fichero de las 29 especies que reconoce el sistema</h3>
-      <div id="fichasCatalogo" class="grid-fichas"></div>
+    <div id="panel-historial" class="panel">
+      <div class="encabezado-pagina">
+        <h2>Historial de registros</h2>
+        <p>Registros analizados en esta sesión de navegador.</p>
+      </div>
+      <div class="tarjeta">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <h3 style="margin:0;">Registros guardados</h3>
+          <button class="secundario" id="botonLimpiarHistorial">Vaciar historial</button>
+        </div>
+        <div id="listaHistorial" style="margin-top: 14px;"><p class="vacio">Todavía no hay registros. Ve a "Nuevo registro" para analizar un clip.</p></div>
+      </div>
     </div>
-  </div>
 
-  <div id="panel-acerca" class="panel">
-    <div class="tarjeta">
-      <h3>El problema</h3>
-      <p>Identificar especies de aves de la Amazonía peruana (reserva Inkaterra Amazónica, Madre de Dios)
-      a partir de grabaciones de audio de selva. Vinculado al ODS 15 (vida de ecosistemas terrestres).</p>
-      <h3>Cómo funciona esta demo</h3>
-      <p>Corre el modelo E2 (AST, fine-tuning completo, cmAP de prueba 0.347) exportado a ONNX,
-      <b>100% en tu navegador</b> (no se sube tu audio a ningún servidor). El espectrograma y el
-      preprocesamiento de audio se recalcularon en JavaScript y se validaron contra la versión en
-      Python (diferencia menor a 0.0001).</p>
-      <h3>Resultado principal</h3>
-      <table>
-        <tr><th>Experimento</th><th>Estrategia</th><th>cmAP de prueba</th></tr>
-        <tr><td>E0</td><td>AST, backbone congelado</td><td>0.199</td></tr>
-        <tr><td>E1</td><td>AST, ajuste parcial</td><td>0.294</td></tr>
-        <tr><td><b>E2</b></td><td><b>AST, ajuste completo (esta demo)</b></td><td><b>0.347</b></td></tr>
-        <tr><td>E4</td><td>EfficientNet-B0 (CNN)</td><td>0.244</td></tr>
-      </table>
-      <h3>Hallazgo principal</h3>
-      <p>La especie <code>rufant3</code> explica entre 13% y 20% de todos los falsos positivos en los
-      4 modelos probados. Es una de las 3 especies sin ningún llamado en el sitio de validación.</p>
-      <h3>Limitaciones</h3>
-      <p>Solo 29 especies, un solo sitio/hora del día, una sola semilla por experimento, un solo
-      anotador humano. Prototipo académico, no un sistema de monitoreo operativo.</p>
-      <p><b>Dataset:</b> Hopping, Kahl y Klinck (2022), DOI 10.5281/zenodo.7079124, CC BY 4.0.<br>
-      <b>Código:</b> <a href="https://github.com/Calamar49/Transformer-aves-amazonia" target="_blank">github.com/Calamar49/Transformer-aves-amazonia</a></p>
+    <div id="panel-catalogo" class="panel">
+      <div class="encabezado-pagina">
+        <h2>Fichero de especies</h2>
+        <p>Las 29 especies que reconoce el sistema.</p>
+      </div>
+      <div class="tarjeta">
+        <div id="fichasCatalogo" class="grid-fichas"></div>
+      </div>
     </div>
-  </div>
+
+    <div id="panel-acerca" class="panel">
+      <div class="encabezado-pagina">
+        <h2>Acerca del proyecto</h2>
+        <p>Resumen técnico del sistema.</p>
+      </div>
+      <div class="tarjeta">
+        <h3>El problema</h3>
+        <p>Identificar especies de aves de la Amazonía peruana (reserva Inkaterra Amazónica, Madre de Dios)
+        a partir de grabaciones de audio de selva. Vinculado al ODS 15 (vida de ecosistemas terrestres).</p>
+        <h3>Cómo funciona esta demo</h3>
+        <p>Corre el modelo E2 (AST, fine-tuning completo, cmAP de prueba 0.347) exportado a ONNX,
+        100% en el navegador (no se sube el audio a ningún servidor). El espectrograma y el
+        preprocesamiento de audio se recalcularon en JavaScript y se validaron contra la versión en
+        Python (diferencia menor a 0.0001).</p>
+        <h3>Resultado principal</h3>
+        <table>
+          <tr><th>Experimento</th><th>Estrategia</th><th>cmAP de prueba</th></tr>
+          <tr><td>E0</td><td>AST, backbone congelado</td><td>0.199</td></tr>
+          <tr><td>E1</td><td>AST, ajuste parcial</td><td>0.294</td></tr>
+          <tr><td><b>E2</b></td><td><b>AST, ajuste completo (esta demo)</b></td><td><b>0.347</b></td></tr>
+          <tr><td>E4</td><td>EfficientNet-B0 (CNN)</td><td>0.244</td></tr>
+        </table>
+        <h3>Hallazgo principal</h3>
+        <p>La especie <code>rufant3</code> explica entre 13% y 20% de todos los falsos positivos en los
+        4 modelos probados. Es una de las 3 especies sin ningún llamado en el sitio de validación.</p>
+        <h3>Limitaciones</h3>
+        <p>Solo 29 especies, un solo sitio/hora del día, una sola semilla por experimento, un solo
+        anotador humano. Prototipo académico, no un sistema de monitoreo operativo.</p>
+        <p><b>Dataset:</b> Hopping, Kahl y Klinck (2022), DOI 10.5281/zenodo.7079124, CC BY 4.0.<br>
+        <b>Código:</b> <a href="https://github.com/Calamar49/Transformer-aves-amazonia" target="_blank">github.com/Calamar49/Transformer-aves-amazonia</a></p>
+      </div>
+    </div>
+
+  </main>
 </div>
 
 <script src="app.js"></script>

@@ -3,9 +3,9 @@ let sesionOrt = null;
 let audioFile = null;
 let historial = JSON.parse(localStorage.getItem("historialRegistros") || "[]");
 
-document.querySelectorAll(".tab-btn").forEach(btn => {
+document.querySelectorAll(".nav-item").forEach(btn => {
   btn.addEventListener("click", () => {
-    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("activo"));
+    document.querySelectorAll(".nav-item").forEach(b => b.classList.remove("activo"));
     document.querySelectorAll(".panel").forEach(p => p.classList.remove("activo"));
     btn.classList.add("activo");
     document.getElementById("panel-" + btn.dataset.tab).classList.add("activo");
